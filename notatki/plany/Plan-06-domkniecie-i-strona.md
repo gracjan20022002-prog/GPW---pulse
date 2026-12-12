@@ -20,7 +20,7 @@ Data utworzenia: 2026-09-01
 >
 > Odsyłacze `[[project-…]]` prowadziły do prywatnych notatek Claude'a spoza repozytorium —
 > 04.10 zamienione na zwykły tekst. Aktualnie: [`README.md`](../../README.md),
-> [`CLAUDE.md`](../../CLAUDE.md).
+> `CLAUDE.md` (plik lokalny, poza gitem).
 
 ---
 

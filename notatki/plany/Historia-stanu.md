@@ -21,7 +21,7 @@ nie README. Przegląd z 08.09 (`Przeglad-2026-09-08-co-nie-gra.md`) to od 08.10 
 
 ### Jak dziś płyną dane, sprawdzone
 
-Na EC2 (`t3.micro`, Elastic IP `13.63.105.190`, 24/7) `cron` uruchamia
+Na EC2 (`t3.micro`, Elastic IP `<EC2_IP>`, 24/7) `cron` uruchamia
 codziennie **o 18:00 czasu polskiego** jedną linię
 `data_ingestion.py ; kafka_consumer.py` i **o 18:10** `silver.py &&
 gold.py`, a **od 21.09 o 18:30** skrypt kontrolny `control.py`. Od 13.09 na górze
@@ -418,7 +418,7 @@ companies/errors.txt | tail -n N`, N = liczba dni) i porównać z tabelą „Prz
 
 1. **PRZEŁĄCZENIE [lokalny PowerShell, nowe okno, venv nieistotne]** `cd "C:\Users\gracj\OneDrive\Dokumenty\DE\GPW - pulse\aws\aws ec2 key"` — wiersz kończy się na `aws ec2 key>`.
 2. **PRZEŁĄCZENIE [lokalny PowerShell, venv nieistotne]** `ssh -i "gpw-tracker-key.pem"
-   ec2-user@13.63.105.190` — ma być wiersz `[ec2-user@ip-… ~]$`.
+   ec2-user@<EC2_IP>` — ma być wiersz `[ec2-user@ip-… ~]$`.
 3. **[EC2, przez SSH]** `cd ~/GPW---pulse` — wiersz ma się kończyć na
    `GPW---pulse]$`.
 4. **[EC2, przez SSH]** `date` — dzisiejszy dzień, UTC, po 16:32 (latem).
@@ -460,7 +460,7 @@ companies/errors.txt | tail -n N`, N = liczba dni) i porównać z tabelą „Prz
     `ranking.csv` 330–370 B. **Lokalnego pliku do porównania rozmiaru nie ma od 21.09**
     (Harmonogram wyłączony).
 14. **[przeglądarka]** stróż: `Up`, ostatnie zgłoszenie ok. 18:30 (`Europe/Warsaw`), typ `GET`
-    z `13.63.105.190`, `python-requests/2.34.2`, liczba zgłoszeń +1 na dzień (21.09: 3; 26.09
+    z `<EC2_IP>`, `python-requests/2.34.2`, liczba zgłoszeń +1 na dzień (21.09: 3; 26.09
     po testach E4: 9; 06.10 `cron` #20, po teście `/fail` #22; 07.10 #23; 08.10 #24). Zrzuty przycinać bez pola z adresem zgłoszenia. Na Interii: żadnego
     `DOWN` (mail przychodzi ok. 15 minut po zmianie stanu).
 15. **[EC2, przez SSH]** (od 22.09, po punkcie 6) `ls -a silver gold` — w każdym
@@ -659,7 +659,7 @@ która czeka na zgłoszenie i pisze e-mail, gdy nie przyjdzie albo przyjdzie z a
   potwierdzone 19.09 zrzutami. **Historia zdarzeń (zrzut 21.09):** 19.09 14:17 `new → down`
   i `down → up` (dwa testy z EC2: awaria, potem OK), **19.09 19:00 `up → down` (cisza; test 4
   z notatki zaliczony, strefa polska)**, 21.09 18:30 `down → up` (`#3 OK`, `GET` z
-  `13.63.105.190`), 22–25.09 #4–#7 `OK` o 18:30, **26.09 16:04 test E4 z nowym
+  `<EC2_IP>`), 22–25.09 #4–#7 `OK` o 18:30, **26.09 16:04 test E4 z nowym
   `control.py`: #8 `Failure` (`POST`, 2450 B, `up → down`) i #9 `OK` (`GET`, `down → up`)**.
   Stróż pisze tylko przy zmianie stanu (dwa dni ciszy dały jeden mail). Mail
   `UP` 21.09: „downtime lasted 1 day, 23 hours", `Status Changed to Up at … 18:30:02 +0200`.
@@ -705,7 +705,7 @@ która czeka na zgłoszenie i pisze e-mail, gdy nie przyjdzie albo przyjdzie z a
   5 / 7 linii, `diff` z zamaskowanym adresem cztery linie, `wc -c` linii z adresem 67,
   `date` 14:52:55 UTC, przed oknem 17:55). Bieg o 18:00 i skrypt kontrolny o 18:30:02:
   start w linii **663** (`16:00:02` UTC), blok 28 linii, `Kontrola: OK` w linii **691**,
-  stróż `#3 OK` (18:30, `GET` z `13.63.105.190`, `down → up`), mail `UP`. Wszystkie
+  stróż `#3 OK` (18:30, `GET` z `<EC2_IP>`, `down → up`), mail `UP`. Wszystkie
   przewidywania zapisane przed odczytem.
 - **Blok w `errors.txt`:** 29 linii w dzień giełdowy, 27 bez nowych wiadomości —
   **potwierdzone 21.09** dla dnia giełdowego.

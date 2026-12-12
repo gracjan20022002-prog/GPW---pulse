@@ -12,7 +12,7 @@ Data utworzenia: 2026-08-10
 > | C — automatyzacja (Harmonogram, `pipeline.bat`) | zadanie Harmonogramu wyłączone 21.09, liczy tylko EC2 (`cron`); `pipeline.bat` zostaje w gicie |
 > | D — README, wnioski, porządki | README przepisany 04.10; `notatki/Wnioski.md` nie powstał — lekcje są w README („Co się zepsuło…”) |
 >
-> Aktualnie: [`README.md`](../../README.md), [`CLAUDE.md`](../../CLAUDE.md),
+> Aktualnie: [`README.md`](../../README.md), `CLAUDE.md` (plik lokalny, poza gitem),
 > [[Przeglad-2026-09-08-co-nie-gra]].
 
 ---

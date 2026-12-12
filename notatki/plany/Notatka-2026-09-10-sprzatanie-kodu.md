@@ -170,7 +170,7 @@ stoi wpisana na sztywno, w wielu miejscach:
 | region | `eu-north-1` | `silver.py` 8, `compaction.py` 13 |
 | baza | `gpw-tracker_db` | `silver.py` 9, `compaction.py` 14 |
 | folder wyników Atheny | `athena-results/` | `silver.py` 7, `compaction.py` 12 |
-| adres brokera | `13.63.105.190:9092` | `data_ingestion.py` 18, `kafka_consumer.py` 7 |
+| adres brokera | `<EC2_IP>:9092` | `data_ingestion.py` 18, `kafka_consumer.py` 7 |
 
 (`pyathena_silver_test.py` ma te same trzy wartości, ale ten plik znika
 w punkcie 1.7.)

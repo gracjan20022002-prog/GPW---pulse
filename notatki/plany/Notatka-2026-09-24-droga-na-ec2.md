@@ -270,7 +270,7 @@ Przewidywania piszę w wiadomości **przed** każdą komendą. Liczba wierszy w 
 - blok **32** linie w dzień giełdowy (30 w weekend);
 - przedostatnia linia `Kontrola: dane N wierszy`, N = poprzednie + 3;
 - ostatnia `Kontrola: OK`;
-- stróż: kolejne `OK`, `GET` z `13.63.105.190`;
+- stróż: kolejne `OK`, `GET` z `<EC2_IP>`;
 - `git status --short` pusty.
 
 Potem kilka dni obserwacji, bo jeden bieg to za mało na „działa”. Pierwszy weekend sprawdzi

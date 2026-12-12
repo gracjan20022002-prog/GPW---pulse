@@ -135,7 +135,7 @@ Przy każdym teście wynik zapisany **przed** uruchomieniem. **Wyniki (dopisane 
    dzień giełdowy, sobota, `nietknięte`, `Traceback`, brak `S3: wysłano`. **Zaliczone**
    (18.09 jedenaście testów, `11 passed` wklejone 19.09).
 2. EC2, ręcznie, na prawdziwym `errors.txt` → stróż pokazuje „udany". **Zaliczone 19.09**
-   (`Kontrola: OK`, kod 0, wpis `#2 OK`, `GET` z `13.63.105.190`).
+   (`Kontrola: OK`, kod 0, wpis `#2 OK`, `GET` z `<EC2_IP>`).
 3. EC2, wymuszona awaria → e-mail z powodem. **Zaliczone 19.09**, awaria wymuszona złą datą
    (nie kopią logu): `Kontrola: AWARIA - Brak pomiaru producenta z 2026-09-19`, wpis `#1
    Failure` (POST, 2351 bajtów = 57 + 2294, policzone przed odczytem), mail `DOWN`

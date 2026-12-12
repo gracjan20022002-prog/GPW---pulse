@@ -77,7 +77,7 @@ i 19.06: 28 — daty dobre, liczby złe, a nikt by tego nie zauważył.
 ## Naprawa 2 — zapasowy adres brokera
 
 Dziś `data_ingestion.py:16` i `kafka_consumer.py:7` mają `os.environ.get("KAFKA_BOOTSTRAP",
-"13.63.105.190:9092")`. Bieg z laptopa bez zmiennej łączy się z brokerem na EC2 i wysyła drugi raz
+"<EC2_IP>:9092")`. Bieg z laptopa bez zmiennej łączy się z brokerem na EC2 i wysyła drugi raz
 wszystko, czego nie ma w pamięci laptopa (kończy się na 01.09), także ze złymi cenami.
 
 - **(a) Bez zapasowego adresu w obu plikach:** brak zmiennej = błąd z jasnym komunikatem na starcie.

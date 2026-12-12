@@ -36,7 +36,7 @@ stróża). Człowiek porównuje cenę z archiwum GPW i dopiero wtedy nadrabia dz
 zmienną `NADROB=1`.
 
 **Naprawa 2 — co zmieniamy.** Producent i Konsument mają dziś zapasowy adres brokera
-(`13.63.105.190:9092`), używany, gdy brakuje zmiennej `KAFKA_BOOTSTRAP`. Bieg z laptopa bez tej
+(`<EC2_IP>:9092`), używany, gdy brakuje zmiennej `KAFKA_BOOTSTRAP`. Bieg z laptopa bez tej
 zmiennej połączyłby się z brokerem na EC2 i wysłał wszystko, czego nie ma w pamięci laptopa (od
 02.09) — także złe ceny. Usuwamy zapasowy adres. Brak zmiennej = program kończy się komunikatem.
 

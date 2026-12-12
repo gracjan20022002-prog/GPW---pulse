@@ -9,7 +9,7 @@ zautomatyzowane” przed spełnieniem definicji „zrobione”, `test_plikow.py`
 Harmonogram Windows jako zapas (wyłączony 21.09), `silver/` i `gold/` w gicie (poza gitem od
 21.09), Python 3.9 na EC2 (od 03.10 Python 3.14), kompakcja „1 października” (zrobiona 03.10)
 oraz zdanie, że dziennik prowadził wcześniej Gracjan (dziennik zawsze pisał Claude).
-Aktualny stan: [`README.md`](../../README.md), [`CLAUDE.md`](../../CLAUDE.md) i
+Aktualny stan: [`README.md`](../../README.md), `CLAUDE.md` (plik lokalny, poza gitem) i
 [[Przeglad-2026-09-08-co-nie-gra]].
 
 ---
@@ -158,7 +158,7 @@ zamiast je pomijać (`'earliest'`). Każda naprawa sprawdzona z policzonym
 wcześniej wynikiem — Producent także prawdziwym biegiem `cron`
 (767 wierszy, Silver 2301). Zasady pracy, w tym pięciopunktowa definicja
 „zrobione" i notatka projektowa przed każdym nowym mechanizmem — w
-[`CLAUDE.md`](CLAUDE.md). Szczegóły w dzienniku 08.09.
+`CLAUDE.md` (plik lokalny, poza gitem). Szczegóły w dzienniku 08.09.
 
 **09.09 — sprawdzenie zamiast wyprowadzania.** Odczyt offsetów i plików
 segmentów na dysku brokera pokazał, że zalew z 01.09 wciąż leży w topicu

@@ -9,7 +9,7 @@ Data utworzenia: 2026-08-19
 > Windows (wyłączony 21.09), Python 3.9 na EC2 (od 03.10 Python 3.14 w `venv314`), Power BI
 > (odłożony). Odsyłacze `[[project-…]]` prowadziły do prywatnych notatek Claude'a spoza
 > repozytorium — 04.10 zamienione na zwykły tekst. Aktualnie: [`README.md`](../../README.md),
-> [`CLAUDE.md`](../../CLAUDE.md) („Gdzie co jest → EC2”).
+> `CLAUDE.md` (plik lokalny, poza gitem) („Gdzie co jest → EC2”).
 
 ---
 

@@ -17,3 +17,6 @@ gold/*
 !gold/.gitkeep
 strona/dane.js
 strona/pobrane/
+CLAUDE.md
+wykresy/
+companies/

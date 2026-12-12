@@ -201,8 +201,8 @@ To lista kandydatów, a nie plan. Kolejność i zakres wybiera Gracjan.
 
 ## 11. Gdzie szukać szczegółów
 
-- [README](../../README.md) — opis projektu dla czytelnika z zewnątrz, „Stan — uczciwie”.
-- [CLAUDE.md](../../CLAUDE.md) — zasady pracy, bieżący stan, codzienna kontrola, przewidywania.
+- [README](../../README.md) — krótki opis projektu; [opis techniczny](Opis-techniczny.md) — dawny pełny README ze stanem na 27.10 („Stan — uczciwie”).
+- `CLAUDE.md` (plik lokalny, poza gitem) — zasady pracy, bieżący stan, codzienna kontrola, przewidywania.
 - [Przegląd z 23.10](Przeglad-2026-10-23-calosc.md) — źródło prawdy o wadach; wcześniejsze:
   [08.10](Przeglad-2026-10-08-calosc.md), [08.09](Przeglad-2026-09-08-co-nie-gra.md).
 - [Historia projektu](Historia-projektu.md) (dawny README do 14.09) i [historia stanu](Historia-stanu.md)

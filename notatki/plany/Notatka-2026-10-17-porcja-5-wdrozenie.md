@@ -62,7 +62,7 @@ cd "C:\Users\gracj\OneDrive\Dokumenty\DE\GPW - pulse\aws\aws ec2 key"
 2. **PRZEŁĄCZENIE [lokalny PowerShell, venv nieistotne]**: połączenie z EC2. Ma być wiersz
    `[ec2-user@ip-… ~]$`.
 ```
-ssh -i "gpw-tracker-key.pem" ec2-user@13.63.105.190
+ssh -i "gpw-tracker-key.pem" ec2-user@<EC2_IP>
 ```
 3. **[EC2, przez SSH]**: folder projektu. Wiersz kończy się na `GPW---pulse]$`.
 ```
@@ -118,7 +118,7 @@ git status --short
 ```
 13. **[EC2, przez SSH]**: zapasowy adres brokera zniknął z kodu. Ma nie wyjść nic.
 ```
-grep -rn "13.63.105.190" kod/
+grep -rn "<EC2_IP>" kod/
 ```
 14. **[EC2, przez SSH]**: mają wyjść 4 linie: `kod/data_ingestion.py:17:BOOTSTRAP =
     os.environ.get("KAFKA_BOOTSTRAP")`, `kod/data_ingestion.py:19:    sys.exit(…)`,
@@ -150,7 +150,7 @@ Okno SSH zostaje otwarte. Do 17:55 nic więcej.
 
 1. **PRZEŁĄCZENIE [EC2, przez SSH]**: to samo okno, wiersz kończy się na `GPW---pulse]$`. Jeśli
    połączenie się zerwało: nowe okno PowerShella i te same trzy komendy co w porcji A —
-   `cd "…\aws\aws ec2 key"`, `ssh -i "gpw-tracker-key.pem" ec2-user@13.63.105.190`,
+   `cd "…\aws\aws ec2 key"`, `ssh -i "gpw-tracker-key.pem" ec2-user@<EC2_IP>`,
    `cd ~/GPW---pulse`.
 2. **[EC2, przez SSH]**: godzina. Ma być od `15:55:00` do `15:57:59` UTC. Wcześniej — poczekać
    i powtórzyć. **`15:58` albo później — porcję B pominąć**, dalej dopiero porcja C po 18:32.
@@ -263,7 +263,7 @@ KONTROLA_LOG=/home/ec2-user/porcja5.txt KONTROLA_DATA=2026-10-20 venv314/bin/pyt
 ```
 wc -l companies/errors.txt
 ```
-16. **[przeglądarka]** stróż: `Up`, zgłoszenie **#36** ok. 18:30, `GET` z `13.63.105.190`, bez
+16. **[przeglądarka]** stróż: `Up`, zgłoszenie **#36** ok. 18:30, `GET` z `<EC2_IP>`, bez
     `DOWN` na Interii. Zrzut bez pola z adresem zgłoszenia.
 17. **[Claude, przeglądarka]** archiwum GPW z 20.10 (po ok. 19:00): cena 20.10 z kroku B4 i C13.
 
