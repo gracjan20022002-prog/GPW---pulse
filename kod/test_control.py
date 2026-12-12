@@ -1,3 +1,4 @@
+"""Testy oceny logu w control.py. Wzorem jest prawdziwy log biegu z 18.09.2026."""
 import os
 from config import ticker
 from control import sprawdz_blok, wytnij_blok

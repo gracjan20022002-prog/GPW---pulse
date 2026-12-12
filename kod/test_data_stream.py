@@ -1,3 +1,4 @@
+"""Testy danych dla strony: każde sprawdzenie osobno, budowa danych, zapis i odczyt dane.js."""
 import json
 import os
 import pandas as pd

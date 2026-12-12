@@ -1,2 +1,0 @@
-"C:\Users\gracj\OneDrive\Dokumenty\DE\GPW - pulse\.venv\Scripts\python.exe" "C:\Users\gracj\OneDrive\Dokumenty\DE\GPW - pulse\kod\silver.py"
-"C:\Users\gracj\OneDrive\Dokumenty\DE\GPW - pulse\.venv\Scripts\python.exe" "C:\Users\gracj\OneDrive\Dokumenty\DE\GPW - pulse\kod\gold.py"

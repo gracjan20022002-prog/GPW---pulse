@@ -1,3 +1,10 @@
+"""Silver: łączy historię (bronze) z nowymi notowaniami (live) i czyści wynik.
+
+Łączenie wykonuje Athena, a pandas poprawia typy i zostawia jeden wiersz na spółkę i dzień.
+Jeśli w wyniku brakuje spółki albo jest nadmiarowa, skrypt kończy się błędem i gold.py nie rusza.
+
+Wynik: silver/clean_data.csv na serwerze. Uruchamia go cron na EC2.
+"""
 import pandas as pd
 import os
 from config import ticker, WYNIKI_ATHENY, REGION, BAZA
@@ -14,6 +21,7 @@ df["cena"] = pd.to_numeric(df["cena"], errors="coerce")
 df = df.dropna(subset=["cena"])
 dane = df.sort_values(["spolka", "data"])
 dane["dzien"] = dane["data"].dt.date
+# ten sam dzień może przyjść dwa razy, np. po powtórnym odczycie z Kafki
 dane = dane.drop_duplicates(subset=["dzien", "spolka"], keep = "first")
 dane = dane.drop(columns=["dzien"])
 print(dane.shape)

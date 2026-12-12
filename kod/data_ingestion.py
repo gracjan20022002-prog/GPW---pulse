@@ -1,3 +1,18 @@
+"""Producent: pobiera kursy z Yahoo Finance i wysyła nową sesję do Kafki.
+
+Dla każdej spółki porównuje odpowiedź Yahoo z plikiem companies/<spółka>.txt, czyli z pamięcią
+dni już wysłanych. Do Kafki trafia tylko bieżąca sesja, bo ceny wcześniejszych dni Yahoo potrafi
+podać błędnie. Dni zaległe są wstrzymywane i opisane w logu, a kontrola zgłasza je jako awarię.
+
+Pamięć zapisuje się dopiero wtedy, gdy broker potwierdzi każdą wiadomość. Jeśli nie potwierdzi,
+plik zostaje bez zmian i dzień dalej liczy się jako niewysłany.
+
+Uruchamia go cron na EC2, zaraz po nim startuje konsument.
+Zmienne środowiskowe:
+    KAFKA_BOOTSTRAP  adres brokera, wymagany
+    NADROB=1         wysyła też dni zaległe, tylko ręcznie i po sprawdzeniu cen w archiwum GPW
+    PRODUCENT_DATA   udaje inną bieżącą datę, tylko do testów
+"""
 import requests
 from datetime import datetime
 import logging
@@ -61,6 +76,7 @@ for tick in ticker:
             for t, c in con:
                 if t and c is not None:
                     data = datetime.fromtimestamp(t).date()
+                    # sesja jeszcze trwa, więc ta cena nie jest zamknięciem
                     if data == pomin:
                         pominiete = True
                         continue
@@ -75,11 +91,13 @@ for tick in ticker:
             else:
                 for data in do_wyslania:
                     try:
+                        # get() czeka na potwierdzenie brokera, samo send() wraca od razu
                         producer.send('gpw_tracker', value={"spółka":f"{tick}", "data": f"{data} 17:00:00", "cena": dane[data]}).get(timeout=10)
                         wyslane += 1
                     except KafkaError:
                         logging.error(f"{data} Wystąpił błąd w dostarczeniu danych o spółce {tick} ")
                         flaga = False
+            # pamięć zapisujemy tylko po potwierdzeniu wszystkich wiadomości
             if flaga:
                 with open(os.path.join(BASE_DIR, "companies", f"{tick}.txt"), "w", encoding = "utf-8") as plik:
                     for data in posortowane:

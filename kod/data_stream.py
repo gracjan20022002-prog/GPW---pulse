@@ -1,3 +1,11 @@
+"""Dane dla strony: pobiera pliki gold z S3, sprawdza je i zapisuje strona/dane.js.
+
+Strona otwiera się wprost z dysku, więc dane dostaje jako plik JavaScript (window.DANE), a nie
+przez zapytanie do serwera. Gdy sprawdzenie znajdzie problem, skrypt kończy się kodem 1 i zostawia
+poprzedni plik bez zmian.
+
+Uruchamiany ręcznie, lokalnie, po wieczornym biegu na serwerze.
+"""
 import json
 import os
 import sys
@@ -9,6 +17,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POCZATEK = "window.DANE = "
 KONIEC = ";"
 def sprawdz_pliki(dzienne, ranking, spolki, dzis, poprzednie):
+    """Zwraca listę problemów w plikach gold. Pusta lista oznacza, że można zapisać dane strony."""
     problemy = []
     if set(dzienne['spolka']) != set(spolki):
         problemy.append(f"Spółki w danych dziennych: {sorted(set(dzienne['spolka']))}")
@@ -34,6 +43,7 @@ def sprawdz_pliki(dzienne, ranking, spolki, dzis, poprzednie):
             problemy.append(f"{t}: ostatnia cena: {round(ostatnia, 2)}, w rankingu: {round(w_rankingu, 2)}")
     return problemy
 def zbuduj_dane(dzienne, ranking, spolki):
+    """Zamienia tabele na słownik: wspólna lista dat, lista cen każdej spółki i ranking."""
     tabela = dzienne.pivot(index="dzien", columns="spolka", values="cena").reset_index()
     ceny = {}
     for t in spolki:
@@ -52,6 +62,7 @@ def zbuduj_dane(dzienne, ranking, spolki):
         "ranking": lista
     }
 def wczytaj_poprzednie(sciezka):
+    """Zwraca liczbę sesji w poprzednim dane.js, a 0, gdy pliku jeszcze nie ma."""
     if not os.path.exists(sciezka):
         return 0
     with open(sciezka, encoding="utf-8") as plik:
@@ -59,6 +70,7 @@ def wczytaj_poprzednie(sciezka):
     dane = json.loads(tekst.removeprefix(POCZATEK).removesuffix(KONIEC))
     return len(dane["daty"])
 def zapisz_js(dane, sciezka):
+    """Zapisuje słownik jako plik JavaScript z przypisaniem do window.DANE."""
     with open(sciezka, "w", encoding = "utf-8") as plik:
         plik.write(POCZATEK + json.dumps(dane, ensure_ascii=False) + KONIEC)
 if __name__ == "__main__":

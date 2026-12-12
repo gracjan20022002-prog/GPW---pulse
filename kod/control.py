@@ -1,3 +1,15 @@
+"""Kontrola po biegu: sprawdza log i dane, a wynik zgłasza do healthchecks.io.
+
+W logu szuka dowodu, że każdy krok się udał, a nie słowa „error”. W Athenie sprawdza daty, używając
+funkcji z path.py. Przy awarii wysyła listę problemów razem z logiem biegu.
+
+Brak zgłoszenia też kończy się alarmem po stronie healthchecks.io, więc wiadomo także o serwerze,
+który nie działa.
+
+Uruchamia ją cron na EC2 jako ostatni krok. Zmienne środowiskowe:
+    STROZ_URL                     tajny adres zgłoszeń, bez niego wynik trafia tylko do logu
+    KONTROLA_LOG, KONTROLA_DATA   inny log i inna data, do ręcznych prób
+"""
 from config import ticker
 import os
 import sys
@@ -6,6 +18,7 @@ from datetime import date
 from path import sprawdz_daty, pobierz_dane
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def sprawdz_blok(blok, spolki, dzis):
+    """Zwraca listę problemów w logu jednego biegu. Pusta lista oznacza udany bieg."""
     bledy = []
     if f"Data pomiaru Producenta: {dzis}" not in blok:
         bledy.append(f"Brak pomiaru producenta z {dzis}")
@@ -26,6 +39,7 @@ def sprawdz_blok(blok, spolki, dzis):
         bledy.append("Wystąpił błąd: Traceback")
     return bledy
 def wytnij_blok(tekst):
+    """Wycina z całego logu ostatni bieg, bez linii dopisanych przez samą kontrolę."""
     linie = tekst.splitlines()
     start = None
     for i in range(len(linie)):
@@ -56,6 +70,7 @@ if __name__ == "__main__":
         else:
             tekst = "Kontrola: OK"
         print(tekst)
+        # awaria idzie na adres /fail razem z logiem, sukces to zwykłe zgłoszenie
         if STROZ_URL:
             if blad:
                 odp = requests.post(STROZ_URL + "/fail", data=(tekst + "\n\n" + blok).encode("utf-8"), timeout=10)

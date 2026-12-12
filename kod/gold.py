@@ -1,3 +1,15 @@
+"""Gold: liczy dzienne zmiany cen i ranking spółek.
+
+Powstają dwa pliki:
+    dane_dzienne.csv  każda sesja ze zmianą procentową do poprzedniej i miesiącem
+    ranking.csv       wiersz na spółkę: zmiana za cały okres i najbardziej zmienny pełny miesiąc
+
+Zmienność miesiąca to odchylenie standardowe dziennych zmian. Pierwszy i ostatni miesiąc danych
+oraz miesiące krótsze niż MIN_DNI odpadają, bo kilka sesji nie daje porównywalnego wyniku.
+
+Uruchamia go cron na EC2 po silver.py. Przy GOLD_DO_S3=1 wysyła oba pliki do S3, skąd czytają je
+tabele w Athenie.
+"""
 import pandas as pd
 import os
 import boto3
@@ -17,6 +29,7 @@ gold["miesiac"] = gold["data"].dt.to_period("M")
 zmiana_msc = gold.groupby(["spolka", "miesiac"])["zmiana_proc"].agg(["std", "count"]).reset_index()
 zakres = gold.groupby("spolka")["miesiac"].agg(["min", "max"]).rename(columns={"min": "pierwszy_miesiac", "max": "ostatni_miesiac"}).reset_index()
 zmiana_msc = zmiana_msc.merge(zakres, on="spolka")
+# tylko pełne miesiące: bez pierwszego, ostatniego i zbyt krótkich
 pelne = zmiana_msc[(zmiana_msc["miesiac"] != zmiana_msc["pierwszy_miesiac"]) & (zmiana_msc["miesiac"] != zmiana_msc["ostatni_miesiac"]) & (zmiana_msc["count"] >= MIN_DNI)]
 print(f"Pełna liczba wierszy tabeli miesięcznej: {len(zmiana_msc)}, Prawidłowa liczba wierszy tabeli miesięcznej: {len(pelne)}")
 sp_rank = pelne.sort_values(by="std", ascending=False).groupby("spolka").head(1).merge(calk_zmiana, on="spolka", how="right")

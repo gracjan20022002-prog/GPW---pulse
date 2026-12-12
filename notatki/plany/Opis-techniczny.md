@@ -256,7 +256,6 @@ działać (EC2); opis mówi też, czego nie ma.
 | `data_stream.py` | laptop, ręcznie po 18:15 | dane dla strony: pobiera `gold/dane_dzienne/dane_dzienne.csv` i `gold/ranking/ranking.csv` z S3 do `strona/pobrane/`, sprawdza je (`sprawdz_pliki`), obraca w listy cen według dat (`zbuduj_dane`) i zapisuje `strona/dane.js` (`window.DANE = {…};`, z godziną wygenerowania i rozmiarem pliku z S3). Wypisuje `Strona: N sesji (od – do), poprzednio M, ostatnie: …` albo kończy się `Strona: problem - …` i kodem 1 |
 | `test_control.py`, `test_path.py`, `test_session.py`, `test_data_stream.py` | laptop | 53 testy (`pytest kod/ -v`) |
 | `dane_testowe/blok_2026-09-18.txt` | laptop | prawdziwy blok logu z 18.09, wzór do testów |
-| `pipeline.bat` | — | dawny lokalny bieg Silver+Gold z Harmonogramu Windows; zadanie wyłączone od 21.09, plik zostaje |
 
 ---
 

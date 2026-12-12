@@ -1,3 +1,4 @@
+"""Testy sprawdzania dat w path.py na małych tabelach ułożonych pod każdy przypadek."""
 import pandas as pd
 from datetime import date
 from config import ticker

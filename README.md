@@ -30,13 +30,13 @@ Najwięcej uwagi poświęcono temu, co dzieje się, gdy coś pójdzie nie tak. P
 awarii brokera ani zapisu, nie przyjmuje niepewnych cen i po każdym biegu sam sprawdza swój wynik.
 Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 
-| Obszar | Stan (listopad 2026) | Skąd wiadomo |
+| Obszar | Stan (grudzień 2026) | Skąd wiadomo |
 |---|---|---|
-| Historia notowań | od sierpnia 2023, ponad 800 sesji na spółkę | liczba wierszy w tabeli gold w Athenie |
-| Ciągłość | codzienne biegi od września 2026, bez przerwy | log biegów na serwerze i zgłoszenia w healthchecks.io |
-| Zgodność z giełdą | 154 ceny zgodne co do grosza | porównanie z archiwum notowań GPW |
+| Historia notowań | od sierpnia 2023, ponad 830 sesji na spółkę | liczba wierszy w plikach gold |
+| Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
+| Zgodność z giełdą | 226 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 11 grudnia 2026 | porównanie z archiwum notowań GPW |
 | Testy | 53 testy w pytest | `pytest kod/ -v`, bez połączenia z AWS |
-| Kod potoku | 12 skryptów w Pythonie, ok. 500 linii | folder `kod/` |
+| Kod potoku | 12 skryptów w Pythonie, ok. 620 linii z opisami | folder `kod/` |
 
 ## Architektura
 
@@ -61,10 +61,10 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 
 ![Warstwy bronze, silver i gold: pliki na każdym etapie](grafiki/warstwy.png)
 
-- **Bronze** to surowe notowania w S3, w dwóch postaciach. W `live/` leży bieżący miesiąc jako pliki
-  JSON zapisane przez konsumenta, jeden na spółkę z każdego biegu. W `bronze/` leży historia, którą
-  kompakcja raz w miesiącu przepisuje do Parquetu, jeden plik na spółkę. Obie części są tabelami
-  w Athenie, z partycjami według spółki.
+- **Bronze** to surowe notowania w S3, w dwóch postaciach. W `live/` leżą notowania od ostatniej
+  kompakcji: pliki JSON zapisane przez konsumenta, jeden na spółkę z każdego biegu. W `bronze/` leży
+  starsza historia w Parquecie, jeden plik na spółkę. Obie części są tabelami w Athenie,
+  z partycjami według spółki.
 - **Silver** to jeden plik `clean_data.csv` na serwerze: zapytanie `bronze UNION live`, poprawione
   typy, bez powtórzonych dni. Kolumny: `data`, `cena`, `spolka`.
 - **Gold** to dwa pliki w S3, które czytają tabele w Athenie. `dane_dzienne.csv` dodaje zmianę
@@ -74,6 +74,14 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
   pobiera oba pliki z S3.
 
 ## Decyzje projektowe
+
+### Po co Kafka przy trzech wiadomościach dziennie
+
+Przy tej skali wystarczyłby jeden skrypt zapisujący prosto do S3, więc Kafka jest tu świadomie na
+wyrost. Projekt miał przejść całą drogę typowego potoku: producent, broker, konsument, grupa
+i offsety, razem z awariami, które się z tym wiążą. Jest też praktyczny zysk. Pobranie i zapis nie
+zależą od siebie, więc gdy S3 odmówi zapisu, wiadomości czekają w kolejce i odczyta je następny bieg.
+Ceną jest dodatkowa usługa do utrzymania i to z nią wiążą się dwa z pięciu incydentów opisanych niżej.
 
 ### Żadna sesja nie ginie po cichu
 
@@ -93,8 +101,10 @@ w UTC.
 
 ### Kompakcja, która nie skasuje historii
 
-Raz w miesiącu zakończone miesiące są przepisywane z JSON do Parquetu, a pliki źródłowe kasowane.
-Athena potrafiła bez żadnego błędu zwrócić 405 wierszy zamiast 2283. Dlatego skrypt najpierw pobiera
+Każdy bieg dokłada do S3 małe pliki JSON, a Athena czyta je tym wolniej, im jest ich więcej. Kompakcja
+przepisuje zakończone miesiące do Parquetu, po jednym pliku na spółkę, i kasuje pliki źródłowe.
+Najgroźniejszy jest tu zapis niepełnych danych: Athena potrafiła bez żadnego błędu zwrócić 405 wierszy
+zamiast 2283. Dlatego skrypt najpierw pobiera
 kopię poprzedniej wersji, porównuje liczbę wierszy każdej spółki i przerywa przy ubytku. Za brak
 pliku uznaje tylko odpowiedź `404`. Każdy inny błąd S3 zatrzymuje skrypt, zanim cokolwiek zostanie
 nadpisane.
@@ -142,7 +152,8 @@ Ceny są dodatkowo porównywane z archiwum notowań GPW, a nie z serwisami pośr
 
 ![Zakładka z wykresami](grafiki/strona-wykresy.png)
 
-Strona czyta wyłącznie gotowe pliki z warstwy gold. Ma pięć zakładek:
+Strona czyta wyłącznie gotowe pliki z warstwy gold i działa lokalnie, otwierana wprost z dysku. Ma pięć
+zakładek:
 - notowania i zmiany z ostatniej sesji;
 - interaktywne wykresy z pełną historią, okresami do wyboru i zaznaczonymi wydarzeniami spółek;
 - kalendarz wydarzeń spółek;
@@ -152,6 +163,9 @@ Strona czyta wyłącznie gotowe pliki z warstwy gold. Ma pięć zakładek:
 Skrypt, który przygotowuje dla niej dane, najpierw sprawdza pliki. Szuka braku spółki, pustej ceny,
 powtórzonego dnia, daty z przyszłości i mniejszej liczby sesji niż poprzednio. Przy problemie zostawia
 poprzednią wersję, bo lepsza jest stara strona niż zła.
+
+Adresu w internecie na razie nie ma. Rozpowszechnianie notowań GPW wymaga umowy licencyjnej, także gdy
+dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty ekranu.
 
 ## Struktura repozytorium
 
@@ -211,7 +225,7 @@ a szczegóły działania [opis techniczny](notatki/plany/Opis-techniczny.md).
   z archiwum GPW.
 - Kontrola nie zna kalendarza giełdy, więc w święto przypadające w dzień roboczy daje fałszywy alarm.
 - Dzień, który nie przyszedł na czas, nie wraca sam. Czeka na ręczne nadrobienie.
-- Kompakcja i odświeżanie danych strony są uruchamiane ręcznie, a strona działa na razie lokalnie.
+- Kompakcja i odświeżanie danych strony są uruchamiane ręcznie.
 - Nowa spółka wymaga kilku ręcznych kroków, między innymi nowej partycji w Athenie.
 
 ## Rozwój
@@ -221,13 +235,20 @@ a szczegóły działania [opis techniczny](notatki/plany/Opis-techniczny.md).
 - [x] kompakcja do Parquetu ze strażnikiem liczby wierszy
 - [x] kontrola po biegu i zewnętrzny monitoring
 - [x] testy i strona z wynikami (lokalnie)
-- [ ] strona w internecie z automatycznym odświeżaniem
+- [ ] testy uruchamiane automatycznie po każdej zmianie (GitHub Actions)
+- [ ] strona w internecie z automatycznym odświeżaniem, po wyjaśnieniu licencji na dane
 - [ ] kalendarz sesji GPW w kontroli
 - [ ] nadrabianie zaległych dni cenami z archiwum GPW
 - [ ] orkiestracja zamiast crona
 
 Podsumowanie pierwszego etapu (lipiec–październik 2026) jest w
 [dokumentacji etapu 1](notatki/plany/Etap-1-dokumentacja.md).
+
+## Dane
+
+Notowania pochodzą z Yahoo Finance, a do sprawdzania służy archiwum notowań GPW. Projekt jest prywatny,
+edukacyjny i niekomercyjny. Zrzuty ekranu pokazują działanie strony i nie są źródłem notowań ani poradą
+inwestycyjną.
 
 ## Współpraca z AI
 
@@ -238,5 +259,5 @@ Projekt powstał z pomocą asystenta AI (Claude, Anthropic). Podział pracy wygl
 | kod potoku i testy (Python, SQL w Athenie) | wyjaśnianie pojęć i bibliotek na przykładach |
 | postawienie i utrzymanie infrastruktury: EC2, Kafka, S3, Glue, Athena, IAM, cron | notatki projektowe z wariantami rozwiązań i instrukcje krok po kroku |
 | wybór rozwiązań na każdym etapie | przegląd zmian w kodzie i przewidywanie wyników przed uruchomieniem |
-| wdrożenia i kontrola biegów na serwerze | dokumentacja, w tym ten opis |
+| wdrożenia i kontrola biegów na serwerze | dokumentacja, w tym ten opis i komentarze w kodzie |
 | | kod strony (HTML, CSS, JavaScript) według ustaleń autora |

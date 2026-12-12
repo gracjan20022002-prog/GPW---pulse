@@ -1,9 +1,18 @@
+"""Sprawdzenie końca potoku: czy tabela gold w Athenie ma komplet dat.
+
+Używa go control.py. Uruchomiony osobno wypisuje wynik na ekran, a zmienna DROGA_DATA pozwala
+sprawdzić inny dzień niż dzisiejszy.
+"""
 import pandas as pd
 from datetime import date
 from config import ticker, WYNIKI_ATHENY, REGION, BAZA
 from pyathena import connect
 import os
 def sprawdz_daty(df, spolki, dzis):
+    """Zwraca listę problemów: brak dzisiejszej sesji, data z przyszłości, różna liczba dni, brak spółki.
+
+    Zna dni tygodnia, ale nie kalendarz giełdy, więc święto w dzień roboczy zgłosi jako brak sesji.
+    """
     problemy = []
     df["dzien"] = pd.to_datetime(df["data"]).dt.date
     if dzis.weekday() < 5:
@@ -24,6 +33,7 @@ def sprawdz_daty(df, spolki, dzis):
             problemy.append(f"{t}: Brak w tabeli")
     return problemy
 def pobierz_dane():
+    """Pobiera spółki i daty z tabeli gold_dane_dzienne w Athenie."""
     con = connect(
         s3_staging_dir=WYNIKI_ATHENY,
         region_name=REGION,

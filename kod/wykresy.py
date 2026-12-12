@@ -1,3 +1,4 @@
+"""Wykres cen trzech spółek w czasie, z tabeli gold w Athenie. Uruchamiany ręcznie, lokalnie."""
 import pandas as pd
 import matplotlib.pyplot as plt
 import os

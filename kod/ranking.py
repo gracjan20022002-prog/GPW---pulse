@@ -1,3 +1,4 @@
+"""Wykres zmiany ceny za cały okres, z tabeli rankingu w Athenie. Uruchamiany ręcznie, lokalnie."""
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import os

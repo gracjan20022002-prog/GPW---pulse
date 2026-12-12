@@ -1,3 +1,4 @@
+"""Testy reguł sesji: granica godziny latem i zimą, w strefie polskiej i w UTC, oraz podział dni."""
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
 from session import dzien_do_pominiecia, STREFA, podziel_daty

@@ -1,4 +1,12 @@
-# URUCHAMIANIE WYŁĄCZNIE LOKALNIE, POMIJAĆ NA EC2 - BRAK BIBLIOTEKI PYARROW, KTÓRA JEST POTRZEBNA JEDYNIE DO ZAPISU .PARQUET, EC2 NIE ZAPISUJE .PARQUET, CZYTA GO POPRZEZ ATHENĘ
+"""Kompakcja: przepisuje zakończone miesiące z live/ (JSON) do bronze/ (Parquet).
+
+Uruchamiana ręcznie i tylko lokalnie, bo zapis Parquetu wymaga biblioteki pyarrow, której na EC2
+nie ma. Serwer czyta Parquet przez Athenę i tej biblioteki nie potrzebuje.
+
+Kolejność jest celowa: najpierw kopia obecnego bronze, potem zapytanie do Atheny i porównanie
+liczby wierszy, a na końcu zapis i kasowanie plików z live/. Athena potrafi bez błędu zwrócić część
+danych, dlatego spadek liczby wierszy przerywa skrypt, zanim cokolwiek zostanie nadpisane.
+"""
 from datetime import date
 import os
 import pandas as pd
@@ -25,6 +33,7 @@ for t in ticker:
         poprzedni[t] = len(pd.read_parquet(kopia))
     except ClientError as e:
         kod = e.response["Error"]["Code"]
+        # brak pliku oznacza nową spółkę, każdy inny błąd zatrzymuje skrypt
         if kod == "404":
             poprzedni[t] = 0
         else:
@@ -46,6 +55,7 @@ for t in ticker:
     sciezka = os.path.join(BASE_DIR, "bronze", f"{t}.parquet")
     wybrana.to_parquet(sciezka, index=False)
     s3.upload_file(sciezka, BUCKET, f"bronze/spolka={t}/{t}.parquet")
+# kasujemy tylko te pliki z live/, których wszystkie dni są już w bronze
 sprawdzenie = pd.read_sql(f"""SELECT "$path" AS plik, MAX(data) AS ostatni
 FROM live
 GROUP BY "$path"
