@@ -102,12 +102,14 @@ w UTC.
 ### Kompakcja, która nie skasuje historii
 
 Każdy bieg dokłada do S3 małe pliki JSON, a Athena czyta je tym wolniej, im jest ich więcej. Kompakcja
-przepisuje zakończone miesiące do Parquetu, po jednym pliku na spółkę, i kasuje pliki źródłowe.
+przepisuje zakończone miesiące do Parquetu, po jednym pliku na spółkę, i kasuje pliki źródłowe. Parquet
+to skompresowany format kolumnowy z zapisanymi typami danych. Trzy lata notowań jednej spółki zajmują
+w nim ok. 10 KB, a jako JSON ok. 38 KB.
+
 Najgroźniejszy jest tu zapis niepełnych danych: Athena potrafiła bez żadnego błędu zwrócić 405 wierszy
-zamiast 2283. Dlatego skrypt najpierw pobiera
-kopię poprzedniej wersji, porównuje liczbę wierszy każdej spółki i przerywa przy ubytku. Za brak
-pliku uznaje tylko odpowiedź `404`. Każdy inny błąd S3 zatrzymuje skrypt, zanim cokolwiek zostanie
-nadpisane.
+zamiast 2283. Dlatego skrypt najpierw pobiera kopię poprzedniej wersji, porównuje liczbę wierszy każdej
+spółki i przerywa przy ubytku. Za brak pliku uznaje tylko odpowiedź `404`. Każdy inny błąd S3 zatrzymuje
+skrypt, zanim cokolwiek zostanie nadpisane.
 
 ### Kontrola, która widzi także ciszę
 
@@ -150,15 +152,46 @@ Ceny są dodatkowo porównywane z archiwum notowań GPW, a nie z serwisami pośr
 
 ## Strona z wynikami
 
-![Zakładka z wykresami](grafiki/strona-wykresy.png)
+Strona jest ostatnim ogniwem potoku i pokazuje jego wynik w czytelnej formie. Notowania i ranking bierze
+wyłącznie z gotowych plików warstwy gold. Działa lokalnie, otwierana wprost z dysku, i ma pięć zakładek.
 
-Strona czyta wyłącznie gotowe pliki z warstwy gold i działa lokalnie, otwierana wprost z dysku. Ma pięć
-zakładek:
-- notowania i zmiany z ostatniej sesji;
-- interaktywne wykresy z pełną historią, okresami do wyboru i zaznaczonymi wydarzeniami spółek;
-- kalendarz wydarzeń spółek;
-- słowniczek pojęć;
-- opis drogi danych.
+### Start
+
+Strona główna odpowiada na pytanie, co zmieniła ostatnia sesja. Na górze są ceny i zmiany względem
+poprzedniego dnia, niżej karty spółek z wykresem ostatnich miesięcy i trójwymiarowa siatka, po której
+biegną linie kursów. Na dole codziennie zmienia się pojęcie dnia ze słownika.
+
+![Cała strona główna: ostatnia sesja, notowania, trójwymiarowa siatka kursów, pojęcie dnia](grafiki/strona-start-cala.png)
+
+### Wykresy
+
+Pełna historia od sierpnia 2023, z wyborem spółek i okresu, w złotych albo w procentach. Na wykres można
+nałożyć wydarzenia spółek, średnią z 20 sesji i pomiar zmiany między dwoma dniami. Pod wykresem są
+statystyki wybranego okresu, mapa zmian miesiąc po miesiącu i ranking policzony w warstwie gold.
+
+![Zakładka Wykresy: ceny trzech spółek z ostatnich sześciu miesięcy i zaznaczone wydarzenia](grafiki/strona-wykresy.png)
+
+### Kalendarz
+
+Raporty finansowe, walne zgromadzenia, dywidendy i dni bez sesji, od sierpnia 2023 do zapowiedzianych
+terminów w 2027 roku. Ułatwia sprawdzenie, czy za skokiem kursu nie stoi raport. Wydarzenia są wpisywane
+ręcznie, nie przechodzą przez potok.
+
+![Zakładka Kalendarz: najbliższe wydarzenia i miesiąc z zaznaczonymi dniami bez sesji](grafiki/strona-kalendarz.png)
+
+### Słownik
+
+76 pojęć giełdowych w siedmiu kategoriach, z wyszukiwarką i odnośnikami między hasłami. Dzięki niemu ze
+strony skorzysta także ktoś, kto nie zna pojęć takich jak kapitalizacja czy C/Z.
+
+![Zakładka Słownik: lista haseł z kategoriami i karta wybranego pojęcia](grafiki/strona-slownik.png)
+
+### Projekt
+
+Droga danych krok po kroku, od Yahoo Finance do strony. Każdy krok ma kartę z opisem, narzędziem, miejscem
+działania i tym, co się dzieje przy awarii. Niżej są warstwy danych, użyte narzędzia i ograniczenia.
+
+### Skąd strona bierze dane
 
 Skrypt, który przygotowuje dla niej dane, najpierw sprawdza pliki. Szuka braku spółki, pustej ceny,
 powtórzonego dnia, daty z przyszłości i mniejszej liczby sesji niż poprzednio. Przy problemie zostawia
