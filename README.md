@@ -220,9 +220,7 @@ dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty 
 │   └── dane_testowe/        prawdziwy fragment logu do testów kontroli
 ├── strona/                  index.html, strona z wynikami
 ├── grafiki/                 schematy i zrzuty ekranu do README, źródła SVG w zrodla/
-├── notatki/
-│   ├── plany/               notatki projektowe, przeglądy, opis techniczny
-│   └── Slownik.md           słowniczek pojęć
+├── docs/                    opis techniczny: awarie, prace ręczne, konfiguracja serwera
 ├── requirements-lokalny.txt paczki dla komputera lokalnego
 └── requirements-ec2.txt     paczki dla serwera
 ```
@@ -248,8 +246,8 @@ pytest kod/ -v
 - konfiguracja w zmiennych środowiskowych: adres brokera `KAFKA_BOOTSTRAP`, wysyłka wyniku do S3
   `GOLD_DO_S3`, adres zgłoszeń `STROZ_URL`. Ostatnia zmienna jest tajna i nie trafia do repozytorium.
 
-Instalację serwera krok po kroku opisuje [notatka o przenosinach do AWS](notatki/plany/Plan-05-aws-migracja.md),
-a szczegóły działania [opis techniczny](notatki/plany/Opis-techniczny.md).
+Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
+[opis techniczny](docs/opis-techniczny.md).
 
 ## Ograniczenia
 
@@ -273,9 +271,6 @@ a szczegóły działania [opis techniczny](notatki/plany/Opis-techniczny.md).
 - [ ] kalendarz sesji GPW w kontroli
 - [ ] nadrabianie zaległych dni cenami z archiwum GPW
 - [ ] orkiestracja zamiast crona
-
-Podsumowanie pierwszego etapu (lipiec–październik 2026) jest w
-[dokumentacji etapu 1](notatki/plany/Etap-1-dokumentacja.md).
 
 ## Dane
 

@@ -1,8 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
-notatki/dziennik/
-notatki/.obsidian/
+notatki/
 companies/errors.log
 GPW - Python.code-workspace
 aws/
