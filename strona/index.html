@@ -1361,9 +1361,9 @@ var slownik=(function(){
     {d:'2026-08-28',t:'XTB',typ:'raport',tyt:'Raport półroczny',op:'styczeń–czerwiec 2026',st:'opublikowany'},
     {d:'2026-09-02',t:'CBF',typ:'raport',tyt:'Raport półroczny',op:'styczeń–czerwiec 2026',st:'opublikowany'},
     {d:'2026-11-11',t:'GPW',typ:'wolne',tyt:'Brak sesji',op:'Święto Niepodległości'},
-    {d:'2026-11-16',t:'CBF',typ:'raport',tyt:'Raport kwartalny',op:'lipiec–wrzesień 2026',st:'zapowiedziany'},
-    {d:'2026-11-18',t:'SNT',typ:'raport',tyt:'Raport kwartalny',op:'lipiec–wrzesień 2026',st:'zapowiedziany'},
-    {d:'2026-11-20',t:'XTB',typ:'raport',tyt:'Raport kwartalny',op:'lipiec–wrzesień 2026',st:'zapowiedziany'},
+    {d:'2026-11-16',t:'CBF',typ:'raport',tyt:'Raport kwartalny',op:'lipiec–wrzesień 2026',st:'opublikowany'},
+    {d:'2026-11-18',t:'SNT',typ:'raport',tyt:'Raport kwartalny',op:'lipiec–wrzesień 2026',st:'opublikowany'},
+    {d:'2026-11-20',t:'XTB',typ:'raport',tyt:'Raport kwartalny',op:'lipiec–wrzesień 2026',st:'opublikowany'},
     {d:'2026-12-22',t:'SNT',typ:'raport',tyt:'Raport roczny',op:'październik 2025 – wrzesień 2026',st:'zapowiedziany'},
     {d:'2026-12-24',t:'GPW',typ:'wolne',tyt:'Brak sesji',op:'Wigilia'},
     {d:'2026-12-25',t:'GPW',typ:'wolne',tyt:'Brak sesji',op:'Boże Narodzenie'},
@@ -1472,7 +1472,7 @@ var slownik=(function(){
       {e:2,nazwa:'Amazon S3',rola:'magazyn plików',narz:'Amazon S3',gdzie:'chmura AWS, region eu-north-1',godz:'18:00 i 18:10',l:D.rozmiar_dzienne?String(D.rozmiar_dzienne).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' B':'160 554 B',lo:'plik dane_dzienne.csv w warstwie gold',lk:D.rozmiar_dzienne?STAN:BIEG,
        opis:'Przechowuje wszystkie warstwy danych: live (JSON), bronze (Parquet) i gold (CSV). Amazon Athena czyta pliki bezpośrednio z magazynu, bez osobnej bazy danych.',
        aw:'Każdy dodatkowy plik w folderze tabeli dokłada wiersze do zapytań, dlatego do tych folderów nic nie trafia ręcznie.'},
-      {e:2,nazwa:'Kompakcja',rola:'przepisuje live do bronze',narz:'Python, pandas, PyArrow',gdzie:'komputer lokalny, uruchamiana ręcznie',godz:'raz w miesiącu',l:'783',lo:'sesje na spółkę w bronze, stan na 30.09.2026',lk:'Ostatnia kompakcja, 03.10.2026',boczny:true,
+      {e:2,nazwa:'Kompakcja',rola:'przepisuje live do bronze',narz:'Python, pandas, PyArrow',gdzie:'komputer lokalny, uruchamiana ręcznie',godz:'raz w miesiącu',l:'825',lo:'sesje na spółkę w bronze, stan na 30.11.2026',lk:'Ostatnia kompakcja, 14.12.2026',boczny:true,
        opis:'Przepisuje notowania z zakończonego miesiąca z warstwy live do jednego pliku Parquet na spółkę i usuwa przepisane pliki JSON. Przed zapisem pobiera kopię poprzedniego pliku i porównuje liczbę notowań.',
        aw:'Mniej notowań niż w poprzednim pliku: skrypt przerywa pracę przed zapisem.'},
       {e:3,nazwa:'Amazon Athena',rola:'warstwa silver',narz:'SQL, pyathena, katalog AWS Glue',gdzie:'chmura AWS, wywołanie z EC2',godz:'18:10',l:String(NS*N),lo:'wierszy w warstwie silver ('+NS+' × '+N+')',lk:STAN,
@@ -1497,7 +1497,7 @@ var slownik=(function(){
     ];
     var WARSTWY=[
       {n:'live',k:'--w-live',f:'JSON',gdzie:'S3: live/spolka=…/',opis:'Notowania z bieżącego miesiąca, jeden plik na spółkę i bieg.',kod:'{"sp\\u00f3\\u0142ka": "CBF.WA", "data": "2026-10-22 17:00:00", "cena": 195.10000610351562}'},
-      {n:'bronze',k:'--w-bronze',f:'Parquet',gdzie:'S3: bronze/spolka=…/',opis:'Notowania do końca poprzedniego miesiąca, jeden plik na spółkę.',kod:'CBF.WA.parquet · 783 wiersze\nkolumny: data, cena'},
+      {n:'bronze',k:'--w-bronze',f:'Parquet',gdzie:'S3: bronze/spolka=…/',opis:'Notowania do końca poprzedniego miesiąca, jeden plik na spółkę.',kod:'CBF.WA.parquet · 825 wierszy\nkolumny: data, cena'},
       {n:'silver',k:'--w-silver',f:'CSV',gdzie:'EC2: silver/clean_data.csv',opis:'Wszystkie notowania bez powtórzonych dni.',kod:'data,cena,spolka\n2026-10-22 17:00:00,195.10000610351562,CBF.WA'},
       {n:'gold',k:'--w-gold',f:'CSV',gdzie:'S3: gold/dane_dzienne/, gold/ranking/',opis:'Dane dzienne ze zmianą procentową i miesiącem oraz ranking spółek.',kod:'data,cena,spolka,zmiana_proc,miesiac\n2026-10-22 17:00:00,195.10000610351562,CBF.WA,0.6188820241386228,2026-10'}
     ];
