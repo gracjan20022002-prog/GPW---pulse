@@ -10,7 +10,7 @@ od surowych notowań, przez kolejkę Kafka i data lake w AWS, po ranking, kontro
 ![AWS](https://img.shields.io/badge/AWS-EC2_·_S3_·_Glue_·_Athena-FF9900)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458?logo=pandas&logoColor=white)
 ![Parquet](https://img.shields.io/badge/Apache_Parquet-format-50ABF1?logo=apacheparquet&logoColor=white)
-![pytest](https://img.shields.io/badge/pytest-53_testy-0A9EDC?logo=pytest&logoColor=white)
+[![pytest](https://img.shields.io/github/actions/workflow/status/gracjan20022002-prog/GPW---pulse/testy.yml?branch=main&label=pytest&logo=pytest&logoColor=white)](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml)
 
 [Architektura](#architektura) · [Decyzje projektowe](#decyzje-projektowe) · [Strona z wynikami](#strona-z-wynikami) · [Uruchomienie](#uruchomienie)
 
@@ -35,7 +35,7 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 | Historia notowań | od sierpnia 2023, ponad 830 sesji na spółkę | liczba wierszy w plikach gold |
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
 | Zgodność z giełdą | 226 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 11 grudnia 2026 | porównanie z archiwum notowań GPW |
-| Testy | 53 testy w pytest | `pytest kod/ -v`, bez połączenia z AWS |
+| Testy | 53 testy w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
 | Kod potoku | 12 skryptów w Pythonie, ok. 620 linii z opisami | folder `kod/` |
 
 ## Architektura
@@ -147,7 +147,7 @@ Ceny są dodatkowo porównywane z archiwum notowań GPW, a nie z serwisami pośr
 - **Formaty:** JSON, Parquet, CSV
 - **Harmonogram:** cron ze strefą Europe/Warsaw
 - **Monitoring:** healthchecks.io
-- **Testy:** pytest
+- **Testy:** pytest, uruchamiane automatycznie przez GitHub Actions
 - **Strona:** HTML, CSS i JavaScript; wykresy w SVG, tło 3D w three.js
 
 ## Strona z wynikami
@@ -203,6 +203,7 @@ dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty 
 ## Struktura repozytorium
 
 ```
+├── .github/workflows/       testy.yml, uruchamianie testów po każdym push
 ├── kod/
 │   ├── data_ingestion.py    producent: Yahoo Finance → Kafka
 │   ├── session.py           granica sesji, podział dni na wysyłane i wstrzymane
@@ -266,7 +267,7 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 - [x] kompakcja do Parquetu ze strażnikiem liczby wierszy
 - [x] kontrola po biegu i zewnętrzny monitoring
 - [x] testy i strona z wynikami (lokalnie)
-- [ ] testy uruchamiane automatycznie po każdej zmianie (GitHub Actions)
+- [x] testy uruchamiane automatycznie po każdej zmianie (GitHub Actions)
 - [ ] strona w internecie z automatycznym odświeżaniem, po wyjaśnieniu licencji na dane
 - [ ] kalendarz sesji GPW w kontroli
 - [ ] nadrabianie zaległych dni cenami z archiwum GPW

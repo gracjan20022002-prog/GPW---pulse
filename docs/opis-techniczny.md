@@ -184,6 +184,11 @@ wersjach pozostałych paczek.
 | `test_control.py` | 13 | ocena logu, na prawdziwym bloku z 18 września i jego zepsutych wersjach |
 | `test_path.py` | 7 | sprawdzanie dat: brak sesji, data z przyszłości, różna liczba dni, brak spółki |
 
+Te same testy uruchamia GitHub Actions po każdym `push`, na Linuksie z Pythonem 3.14 i paczkami
+z `requirements-lokalny.txt`. Przebieg opisuje plik `.github/workflows/testy.yml`. Nieudany test daje czerwony
+krzyżyk przy commicie i mail od GitHuba, ale nie blokuje wysłania kodu ani pobrania go na serwer. Działanie
+sprawdzono 15 grudnia 2026 na osobnej gałęzi z celowo zmienionym progiem godziny: 2 testy nie przeszły.
+
 Testów nie mają jeszcze `silver.py`, `gold.py`, `compaction.py`, konsument ani główna część producenta.
 
 ## Znane ograniczenia
