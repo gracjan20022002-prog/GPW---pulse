@@ -1,2 +1,4 @@
 # Strona nie wchodzi do statystyki języków na GitHubie, bo projekt to potok danych w Pythonie
 strona/index.html linguist-detectable=false
+# SQL domyślnie nie wchodzi do statystyki, bo GitHub traktuje go jak dane
+*.sql linguist-detectable=true

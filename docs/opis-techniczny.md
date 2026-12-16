@@ -43,6 +43,14 @@ Wszystko jest w jednym buckecie S3, a Athena czyta go przez cztery tabele zewnę
 Tabele `bronze` i `live` mają partycje według spółki. Tabele gold są dopasowane do plików po kolejności
 kolumn, nie po nazwach, więc każda zmiana kolumn w `gold.py` wymaga zmiany tabeli.
 
+Definicje czterech tabel są w `sql/tabele/`. Po założeniu `bronze` i `live` trzeba jeszcze dodać partycje
+(`MSCK REPAIR TABLE`), bo bez nich tabela jest pusta. 16 grudnia 2026 z każdego pliku założono tabelę próbną
+i liczby wierszy zgadzały się z prawdziwymi. Pliki nie są podłączone do potoku: po zmianie tabeli w Athenie
+trzeba poprawić także plik.
+
+Cztery zapytania w `sql/kontrola.sql` uruchamia się ręcznie: dni na spółkę, dni z dwiema różnymi cenami, dni bez
+kompletu spółek i pliki czekające na kompakcję.
+
 Na serwerze zostają pliki pośrednie (`silver/clean_data.csv`, `gold/*.csv`), log biegów i **pamięć
 producenta**, czyli lista dni już wysłanych, osobna dla każdej spółki. Żaden z nich nie jest w repozytorium.
 

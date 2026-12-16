@@ -138,10 +138,11 @@ Ceny są dodatkowo porównywane z archiwum notowań GPW, a nie z serwisami pośr
 | kafka-python domyślnie zapisywał offset co 5 sekund, zanim dane trafiły do S3. Wyszło to na teście na żywo. | Domyślne zachowanie biblioteki trzeba sprawdzić w jej kodzie. |
 | Strażnik kompakcji brał każdą odmowę S3 za „nową spółkę” i porównywał z zerem, czyli przepuszczał wszystko. | Łapać tylko ten błąd, na który jest plan. |
 | Trzy jednakowe ceny w środku tygodnia wyglądały na błąd w kodzie. Yahoo podało zamknięcie z poprzedniego piątku. | Dziwną liczbę najpierw sprawdza się w źródle. |
+| Tabela `bronze` była w Athenie opisana jako tekst, choć jej pliki od miesięcy były w Parquet. Dane czytały się dobrze tylko dlatego, że właściwy format miały partycje. | Definicję tabeli sprawdza się, zakładając z niej tabelę od nowa. |
 
 ## Stos technologiczny
 
-- **Język:** Python 3.14 z pandas, requests, kafka-python, boto3 i pyathena
+- **Języki:** Python 3.14 z pandas, requests, kafka-python, boto3 i pyathena; SQL w Athenie
 - **Kolejka:** Apache Kafka 4.3 w trybie KRaft, jako usługa systemd
 - **Chmura:** AWS EC2 (Amazon Linux 2023), S3, Glue Data Catalog, Athena, IAM
 - **Formaty:** JSON, Parquet, CSV
@@ -219,6 +220,7 @@ dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty 
 │   ├── config.py            spółki, bucket, region, baza
 │   ├── test_*.py            testy
 │   └── dane_testowe/        prawdziwy fragment logu do testów kontroli
+├── sql/                     definicje tabel w Athenie i zapytania kontrolne
 ├── strona/                  index.html, strona z wynikami
 ├── grafiki/                 schematy i zrzuty ekranu do README, źródła SVG w zrodla/
 ├── docs/                    opis techniczny: awarie, prace ręczne, konfiguracja serwera
