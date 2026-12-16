@@ -221,6 +221,7 @@ dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty 
 │   ├── test_*.py            testy
 │   └── dane_testowe/        prawdziwy fragment logu do testów kontroli
 ├── sql/                     definicje tabel w Athenie i zapytania kontrolne
+├── serwer/                  wzór crontab i plik usługi Kafki z EC2
 ├── strona/                  index.html, strona z wynikami
 ├── grafiki/                 schematy i zrzuty ekranu do README, źródła SVG w zrodla/
 ├── docs/                    opis techniczny: awarie, prace ręczne, konfiguracja serwera
@@ -243,8 +244,9 @@ pytest kod/ -v
 
 **Pełny potok** wymaga konta AWS (S3, Glue, Athena) i serwera z Kafką:
 - Amazon Linux 2023, Python 3.14 w osobnym środowisku z paczkami z `requirements-ec2.txt`;
-- Kafka uruchomiona jako usługa systemd;
-- trzy wpisy w cronie, które uruchamiają kolejno producenta z konsumentem, warstwy silver i gold
+- Kafka uruchomiona jako usługa systemd (`serwer/kafka.service`);
+- tabele w Athenie założone z plików w `sql/tabele/`;
+- trzy wpisy w cronie (`serwer/crontab.przyklad`), które uruchamiają kolejno producenta z konsumentem, warstwy silver i gold
   oraz kontrolę;
 - konfiguracja w zmiennych środowiskowych: adres brokera `KAFKA_BOOTSTRAP`, wysyłka wyniku do S3
   `GOLD_DO_S3`, adres zgłoszeń `STROZ_URL`. Ostatnia zmienna jest tajna i nie trafia do repozytorium.

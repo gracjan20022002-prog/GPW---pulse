@@ -1,0 +1,7 @@
+CRON_TZ=Europe/Warsaw
+KAFKA_BOOTSTRAP=localhost:9094
+GOLD_DO_S3=1
+STROZ_URL=<adres-zgloszen>
+0 18 * * * /home/ec2-user/GPW---pulse/venv314/bin/python /home/ec2-user/GPW---pulse/kod/data_ingestion.py >> /home/ec2-user/GPW---pulse/companies/errors.txt 2>&1 ; /home/ec2-user/GPW---pulse/venv314/bin/python /home/ec2-user/GPW---pulse/kod/kafka_consumer.py >> /home/ec2-user/GPW---pulse/companies/errors.txt 2>&1
+10 18 * * * /home/ec2-user/GPW---pulse/venv314/bin/python /home/ec2-user/GPW---pulse/kod/silver.py >> /home/ec2-user/GPW---pulse/companies/errors.txt 2>&1 && /home/ec2-user/GPW---pulse/venv314/bin/python /home/ec2-user/GPW---pulse/kod/gold.py >> /home/ec2-user/GPW---pulse/companies/errors.txt 2>&1
+30 18 * * * /home/ec2-user/GPW---pulse/venv314/bin/python /home/ec2-user/GPW---pulse/kod/control.py >> /home/ec2-user/GPW---pulse/companies/errors.txt 2>&1

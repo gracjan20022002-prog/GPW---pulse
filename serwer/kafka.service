@@ -1,0 +1,14 @@
+[Unit]
+Description=Kafka broker (KRaft)
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+Environment="KAFKA_HEAP_OPTS=-Xmx512M -Xms512M"
+ExecStart=/home/ec2-user/kafka_2.13-4.3.1/bin/kafka-server-start.sh /home/ec2-user/kafka_2.13-4.3.1/config/server.properties
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

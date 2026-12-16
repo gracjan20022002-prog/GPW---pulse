@@ -160,9 +160,11 @@ venv314/bin/python -m pip install --only-binary=:all: -r requirements-ec2.txt
 
 **Kafka.** Wersja 4.3 w trybie KRaft (bez ZooKeepera), jako usługa systemd, która startuje razem z serwerem.
 Skrypty łączą się z nią lokalnie, na porcie 9094. Serwer ma tylko 1 GB pamięci, dlatego pamięć JVM jest
-ograniczona w pliku usługi (`KAFKA_HEAP_OPTS`), a system ma plik wymiany.
+ograniczona w pliku usługi (`KAFKA_HEAP_OPTS`), a system ma plik wymiany. Plik usługi to `serwer/kafka.service`.
+Ustawień brokera (`server.properties`) w repozytorium nie ma, bo zawierają adres serwera.
 
-**Cron.** Ścieżki są skrócone, a adres zgłoszeń nie trafia do repozytorium:
+**Cron.** Pełny wzór jest w `serwer/crontab.przyklad`, tutaj ścieżki są skrócone. Adres zgłoszeń nie trafia do
+repozytorium:
 
 ```
 CRON_TZ=Europe/Warsaw
