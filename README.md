@@ -35,8 +35,8 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 | Historia notowań | od sierpnia 2023, ponad 830 sesji na spółkę | liczba wierszy w plikach gold |
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
 | Zgodność z giełdą | 226 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 11 grudnia 2026 | porównanie z archiwum notowań GPW |
-| Testy | 53 testy w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
-| Kod potoku | 12 skryptów w Pythonie, ok. 620 linii z opisami | folder `kod/` |
+| Testy | 68 testów w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
+| Kod potoku | 12 skryptów w Pythonie, ok. 660 linii z opisami | folder `kod/` |
 
 ## Architektura
 
@@ -49,7 +49,7 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 2. **Kolejka.** Kafka działa na serwerze EC2 w trybie KRaft, jako usługa systemd. Konsument zapisuje
    wiadomości do S3 jako JSON i dopiero potem przesuwa offset.
 3. **Silver.** Jedno zapytanie w Athenie łączy historię z `bronze/` i bieżący miesiąc z `live/`.
-   Potem pandas poprawia typy i usuwa powtórzone dni.
+   Potem pandas poprawia typy, sprawdza dane i usuwa powtórzone dni.
 4. **Gold.** Ta warstwa liczy dzienne zmiany procentowe, zmianę za cały okres i najbardziej zmienny
    pełny miesiąc każdej spółki. Wynik wraca do S3, gdzie czytają go tabele w Athenie.
 5. **Kontrola.** Skrypt kontrolny sprawdza log biegu i daty w tabelach gold, a wynik wysyła do
@@ -90,6 +90,9 @@ wyłączony automatyczny commit i przesuwa offset dopiero po udanym zapisie do S
 miejscu kończy się więc w najgorszym razie powtórzeniem dnia, a nie jego utratą (*at-least-once*).
 Powtórki usuwa warstwa silver.
 
+Powtórka z inną ceną to już nie powtórka, tylko błąd w danych. Silver zatrzymuje wtedy potok i podaje
+spółkę, dzień i obie ceny, zamiast wybrać jedną z nich. Ostatni dobry wynik zostaje w S3.
+
 ### Tylko pewne ceny
 
 Yahoo Finance podaje wiarygodne zamknięcie tylko dla sesji z dnia zapytania. Dla wcześniejszych dni
@@ -104,7 +107,7 @@ w UTC.
 Każdy bieg dokłada do S3 małe pliki JSON, a Athena czyta je tym wolniej, im jest ich więcej. Kompakcja
 przepisuje zakończone miesiące do Parquetu, po jednym pliku na spółkę, i kasuje pliki źródłowe. Parquet
 to skompresowany format kolumnowy z zapisanymi typami danych. Trzy lata notowań jednej spółki zajmują
-w nim ok. 10 KB, a jako JSON ok. 38 KB.
+w nim ok. 10 KB, a jako JSON ok. 38 KB. Przed zapisem dane przechodzą tę samą kontrolę co w Silver.
 
 Najgroźniejszy jest tu zapis niepełnych danych: Athena potrafiła bez żadnego błędu zwrócić 405 wierszy
 zamiast 2283. Dlatego skrypt najpierw pobiera kopię poprzedniej wersji, porównuje liczbę wierszy każdej

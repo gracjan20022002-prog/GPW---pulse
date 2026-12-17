@@ -1,7 +1,7 @@
 # GPW Pulse: opis techniczny
 
 Uzupełnienie [README](../README.md) dla kogoś, kto chce uruchomić potok, zrozumieć log albo dojść do
-przyczyny awarii. Stan na 14 grudnia 2026: 835 sesji na spółkę, 2505 wierszy w warstwie gold.
+przyczyny awarii. Stan na 17 grudnia 2026: 838 sesji na spółkę, 2514 wierszy w warstwie gold.
 
 - [Rozkład dnia](#rozkład-dnia)
 - [Gdzie leżą dane](#gdzie-leżą-dane)
@@ -94,6 +94,7 @@ log trzeba przeglądać codziennie.
 | Yahoo nie odpowiada albo spóźnia się z ceną | brak dzisiejszej sesji, kontrola zgłasza awarię | jak wyżej |
 | S3 odmawia zapisu z konsumenta | offset nie idzie do przodu, wiadomości czekają w Kafce | odczyta je następny bieg |
 | Athena zwraca błąd | `silver.py` kończy się błędem, `gold.py` nie rusza, w S3 zostaje poprzedni wynik | kontrola zgłasza awarię, następny bieg liczy wszystko od nowa |
+| ten sam dzień ma dwie różne ceny, cena jest pusta albo brakuje spółki | `silver.py` zatrzymuje się i wypisuje problem, `gold.py` nie rusza, w S3 zostaje poprzedni wynik | [usunąć złą cenę](#dwie-różne-ceny-tego-samego-dnia) |
 | Athena bez błędu zwraca część danych | kompakcja przerywa przy ubytku wierszy, skrypt strony przy ubytku sesji, kontrola przy różnej liczbie dni między spółkami | ponowić później |
 | serwer nie działa albo cron nie ruszył | nie ma zgłoszenia, healthchecks.io wysyła alarm | sprawdzić serwer |
 | święto w dzień roboczy | fałszywy alarm, bo kontrola nie zna kalendarza GPW | nic, odwoła go najbliższy bieg w sobotę albo w dzień sesji |
@@ -111,11 +112,23 @@ Między 17:55 a 18:35 nic nie uruchamia się ręcznie, żeby nie wejść w drog�
 
 1. Pobiera kopię obecnych plików `bronze/`.
 2. Czyta z Atheny wszystkie sesje sprzed bieżącego miesiąca.
-3. Porównuje liczbę wierszy każdej spółki z kopią i przerywa, jeśli którejś ubyło.
-4. Zapisuje nowe pliki Parquet i kasuje z `live/` te, których wszystkie dni są już w `bronze/`.
+3. Sprawdza dane tymi samymi regułami co `silver.py` i przerywa, jeśli znajdzie problem.
+4. Porównuje liczbę wierszy każdej spółki z kopią i przerywa, jeśli którejś ubyło.
+5. Zapisuje nowe pliki Parquet i kasuje z `live/` te, których wszystkie dni są już w `bronze/`.
 
 Ostatnia kompakcja, z 14 grudnia 2026, objęła październik i listopad: `bronze/` urosło z 783 do 825 sesji
 na spółkę, a łączna liczba dni przed i po była taka sama (835).
+
+### Dwie różne ceny tego samego dnia
+
+Silver zatrzymuje się wtedy każdego wieczoru, aż zła cena zniknie z `live/`. Ceny różniące się o mniej niż grosz
+traktuje jak jednakowe. Dotąd taki dzień się nie zdarzył.
+
+1. Odczytać z logu spółkę, dzień i obie ceny (`Silver: problem - …`).
+2. Sprawdzić w [archiwum notowań GPW](https://www.gpw.pl/archiwum-notowan), która cena jest prawdziwa.
+3. Znaleźć w Athenie plik ze złą ceną: zapytanie o `"$path"`, `data` i `cena` z tabeli `live` dla tej spółki.
+4. Skopiować ten plik na dysk, a potem usunąć go z S3. Jeśli są w nim także inne dni, trzeba zachować je osobno.
+5. Uruchomić `silver.py` i `gold.py` albo poczekać na wieczorny bieg.
 
 ### Nadrabianie zaległego dnia
 
@@ -185,13 +198,15 @@ wersjach pozostałych paczek.
 
 ## Testy
 
-`pytest kod/ -v` uruchamia 53 testy w ok. sekundę. Żaden nie łączy się z AWS ani z Kafką.
+`pytest kod/ -v` uruchamia 68 testów w ok. sekundę. Żaden nie łączy się z AWS ani z Kafką.
 
 | Plik | Ile | Co sprawdza |
 |---|---|---|
 | `test_session.py` | 18 | granica 17:55 latem, zimą i w UTC oraz podział dni na wysyłane i wstrzymane |
 | `test_data_stream.py` | 15 | sprawdzanie plików gold, dane dla strony, zapis i odczyt `dane.js` |
 | `test_control.py` | 13 | ocena logu, na prawdziwym bloku z 18 września i jego zepsutych wersjach |
+| `test_gold.py` | 8 | zmiany procentowe, wybór pełnego miesiąca, ranking i kolejność kolumn |
+| `test_silver.py` | 7 | dwie różne ceny, powtórki, pusta cena, brak spółki, jeden wiersz na dzień |
 | `test_path.py` | 7 | sprawdzanie dat: brak sesji, data z przyszłości, różna liczba dni, brak spółki |
 
 Te same testy uruchamia GitHub Actions po każdym `push`, na Linuksie z Pythonem 3.14 i paczkami
@@ -199,13 +214,15 @@ z `requirements-lokalny.txt`. Przebieg opisuje plik `.github/workflows/testy.yml
 krzyżyk przy commicie i mail od GitHuba, ale nie blokuje wysłania kodu ani pobrania go na serwer. Działanie
 sprawdzono 15 grudnia 2026 na osobnej gałęzi z celowo zmienionym progiem godziny: 2 testy nie przeszły.
 
-Testów nie mają jeszcze `silver.py`, `gold.py`, `compaction.py`, konsument ani główna część producenta.
+Próbę z dwiema cenami zrobiono też 17 grudnia 2026 na prawdziwej Athenie: `silver.py` zatrzymał się i nie ruszył
+pliku wynikowego.
+
+Testów nie mają jeszcze konsument, główna część producenta ani zapis i kasowanie plików w `compaction.py`.
 
 ## Znane ograniczenia
 
 Najważniejsze są w [README](../README.md#ograniczenia). Poza nimi:
 
-- Gdy ten sam dzień ma dwie różne ceny, `silver.py` zostawia jedną z nich bez ostrzeżenia.
 - Producent wysyła każdy dzień raz. Późniejsza poprawka ceny w Yahoo nie trafi do S3.
 - Kontrola nie zauważy dnia, którego brakuje wszystkim spółkom naraz, jeśli nie jest to dzisiejszy dzień.
 - Strażnik kompakcji nie odróżni skasowanego pliku `bronze` od nowej spółki, bo w obu przypadkach S3

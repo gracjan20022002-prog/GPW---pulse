@@ -5,13 +5,16 @@ nie ma. Serwer czyta Parquet przez Athenę i tej biblioteki nie potrzebuje.
 
 Kolejność jest celowa: najpierw kopia obecnego bronze, potem zapytanie do Atheny i porównanie
 liczby wierszy, a na końcu zapis i kasowanie plików z live/. Athena potrafi bez błędu zwrócić część
-danych, dlatego spadek liczby wierszy przerywa skrypt, zanim cokolwiek zostanie nadpisane.
+danych, dlatego spadek liczby wierszy przerywa skrypt, zanim cokolwiek zostanie nadpisane. Tak samo
+działa kontrola z silver.py: dwie różne ceny tego samego dnia, pusta cena albo brak spółki.
 """
 from datetime import date
 import os
+import sys
 import pandas as pd
 from pyathena import connect
 from config import ticker, WYNIKI_ATHENY, REGION, BAZA, BUCKET
+from silver import sprawdz_notowania, jeden_wiersz_na_dzien
 import boto3
 from botocore.exceptions import ClientError
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,9 +43,10 @@ for t in ticker:
             raise
 df = pd.read_sql(f"SELECT data, cena, spolka FROM bronze WHERE data < '{granica}' UNION SELECT data, cena, spolka FROM live WHERE data < '{granica}'", con)
 df["dzien"] = df["data"].str[:10]
-dane = df.sort_values(["spolka", "data"])
-dane = dane.drop_duplicates(subset=["dzien", "spolka"], keep = "first")
-dane = dane.drop(columns=["dzien"])
+problemy = sprawdz_notowania(df, ticker)
+if problemy:
+    sys.exit("Kompakcja: problem - " + "; ".join(problemy))
+dane = jeden_wiersz_na_dzien(df)
 nowe = dane.groupby("spolka").size()
 for spolka in ticker:
     stara_ilosc = poprzedni.get(spolka, 0)
