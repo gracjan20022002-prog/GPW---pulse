@@ -1475,8 +1475,8 @@ var slownik=(function(){
     var sek=document.getElementById('projekt'),widokEl=document.getElementById('prj-widok');
     var BIEG=POKAZ?'Prawdziwy bieg, 22.10.2026':'Ostatni bieg, 22.10.2026';
     var NS=SP.length,SES=POKAZ?'Dane przykładowe':'Ostatnia sesja, '+pelna(DATY[OST]),STAN=POKAZ?'Dane przykładowe':'Stan na '+pelna(DATY[OST]);
-    // wzory zapisu w warstwach: w pokazie z wymyślonej ceny, bez prawdziwego notowania
-    var WZ=POKAZ?{s:SP[0].t,d:DATY[OST],c:String(SP[0].cena),z:String(SP[0].pr),b:''}:{s:'CBF.WA',d:'2026-10-22',c:'195.10000610351562',z:'0.6188820241386228',b:' · 825 wierszy'};
+    // wzory zapisu w warstwach: zawsze wymyślona spółka i cena, bo ten plik jest publiczny
+    var WZ=POKAZ?{s:SP[0].t,d:DATY[OST],c:String(SP[0].cena),z:String(SP[0].pr),b:''}:{s:'ALFA.WA',d:'2026-12-22',c:'88.98',z:'-0.3918056643904544',b:' · 825 wierszy'};
     // pełne miesiące jak w gold.py: bez pierwszego i ostatniego miesiąca i z co najmniej 15 sesjami (MIN_DNI)
     var PM=(function(){var m={};DATY.forEach(function(d){var k=d.slice(0,7);m[k]=(m[k]||0)+1;});var k=Object.keys(m).sort();
       return {wsz:k.length*NS,pelne:k.filter(function(x,i){return i>0&&i<k.length-1&&m[x]>=15;}).length*NS};})();

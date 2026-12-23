@@ -1,0 +1,40 @@
+name: strona
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 18 * * 1-5"
+      timezone: "Europe/Warsaw"
+  workflow_dispatch:
+  
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publikacja:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.wystaw.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-lokalny.txt
+      - run: pytest kod/ -v
+      - run: python kod/page_random_data.py
+      - run: cp strona/index.html pokaz/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: pokaz
+      - uses: actions/deploy-pages@v5
+        id: wystaw
