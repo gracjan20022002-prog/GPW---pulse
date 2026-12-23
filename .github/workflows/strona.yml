@@ -18,11 +18,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publikacja:
+  budowa:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.wystaw.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -36,5 +33,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pokaz
+  publikacja:
+    needs: budowa
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.wystaw.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v5
         id: wystaw

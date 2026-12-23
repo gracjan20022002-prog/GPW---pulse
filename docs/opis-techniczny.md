@@ -167,12 +167,17 @@ z komunikatem. `strona/index.html` rozpoznaje taki plik i pokazuje na każdej za
 ### Publikacja strony pokazowej
 
 Strona pokazowa jest na GitHub Pages: <https://gracjan20022002-prog.github.io/GPW---pulse/>. Publikuje ją
-`.github/workflows/strona.yml` po każdym `push` do `main`: uruchamia testy, tworzy `pokaz/dane.js`, dokłada
-`strona/index.html` i wystawia folder `pokaz`. W pliku jest też harmonogram (poniedziałek–piątek, 18:37 czasu
-polskiego) i ręczne uruchomienie przyciskiem w zakładce Actions. Workflow nie używa żadnych kluczy AWS.
+`.github/workflows/strona.yml` po każdym `push` do `main`, w dwóch zadaniach. `budowa` uruchamia testy, tworzy
+`pokaz/dane.js`, dokłada `strona/index.html` i pakuje folder `pokaz`. `publikacja` rusza dopiero po udanej
+budowie i wystawia paczkę. W pliku jest też harmonogram (poniedziałek–piątek, 18:37 czasu polskiego) i ręczne
+uruchomienie przyciskiem w zakładce Actions. Workflow nie używa żadnych kluczy AWS.
 
-- **Nieudany test zatrzymuje publikację.** Sprawdzono to 23 grudnia 2026 na osobnej gałęzi ze złą ceną
-  startową: 1 test nie przeszedł, dalsze kroki się nie wykonały, a w internecie została poprzednia strona.
+- **Nieudany test zatrzymuje publikację.** Sprawdzono to 23 grudnia 2026, jeszcze przed podziałem na dwa zadania,
+  na osobnej gałęzi ze złą ceną startową: 1 test nie przeszedł, dalsze kroki się nie wykonały, a w internecie
+  została poprzednia strona.
+- **Pakowanie i publikacja są osobno.** W jednym zadaniu krok publikacji potrafił nie zobaczyć paczki przyjętej
+  sekundę wcześniej (`No artifacts named "github-pages"`). To znana usterka `actions/deploy-pages`. Przy dwóch
+  zadaniach nieudaną publikację można powtórzyć przyciskiem „Re-run failed jobs”, bez budowania od nowa.
 - **Publikować wolno tylko z gałęzi `main`.** Pilnuje tego reguła środowiska `github-pages` w ustawieniach
   repozytorium.
 - **Po 60 dniach bez aktywności w repozytorium GitHub wyłącza harmonogram.** Strona zostaje wtedy z ostatnimi
