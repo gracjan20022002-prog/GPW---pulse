@@ -12,11 +12,13 @@ od surowych notowań, przez kolejkę Kafka i data lake w AWS, po ranking, kontro
 ![Parquet](https://img.shields.io/badge/Apache_Parquet-format-50ABF1?logo=apacheparquet&logoColor=white)
 [![pytest](https://img.shields.io/github/actions/workflow/status/gracjan20022002-prog/GPW---pulse/testy.yml?branch=main&label=pytest&logo=pytest&logoColor=white)](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml)
 
+**[Zobacz stronę pokazową](https://gracjan20022002-prog.github.io/GPW---pulse/)** (ceny i spółki są na niej wymyślone)
+
 [Architektura](#architektura) · [Decyzje projektowe](#decyzje-projektowe) · [Strona z wynikami](#strona-z-wynikami) · [Uruchomienie](#uruchomienie)
 
 </div>
 
-![Strona GPW Pulse, widok startowy](grafiki/strona-start.png)
+[![Strona pokazowa GPW Pulse, widok startowy z wymyślonymi danymi](grafiki/strona-start.png)](https://gracjan20022002-prog.github.io/GPW---pulse/)
 
 ## O projekcie
 
@@ -152,12 +154,19 @@ Ceny są dodatkowo porównywane z archiwum notowań GPW, a nie z serwisami pośr
 - **Harmonogram:** cron ze strefą Europe/Warsaw
 - **Monitoring:** healthchecks.io
 - **Testy:** pytest, uruchamiane automatycznie przez GitHub Actions
-- **Strona:** HTML, CSS i JavaScript; wykresy w SVG, tło 3D w three.js
+- **Strona:** HTML, CSS i JavaScript; wykresy w SVG, tło 3D w three.js; wersja pokazowa na GitHub Pages
 
 ## Strona z wynikami
 
-Strona jest ostatnim ogniwem potoku i pokazuje jego wynik w czytelnej formie. Notowania i ranking bierze
-wyłącznie z gotowych plików warstwy gold. Działa lokalnie, otwierana wprost z dysku, i ma pięć zakładek.
+Strona jest ostatnim ogniwem potoku i pokazuje jego wynik w czytelnej formie. Ma pięć zakładek i działa
+w dwóch wersjach:
+- **z prawdziwymi notowaniami:** bierze ceny i ranking wyłącznie z plików warstwy gold i działa lokalnie,
+  otwierana wprost z dysku;
+- **pokazowa, [dostępna w internecie](https://gracjan20022002-prog.github.io/GPW---pulse/):** ten sam plik
+  strony, ale ceny, spółki i wydarzenia są wymyślone.
+
+Rozpowszechnianie notowań GPW wymaga umowy licencyjnej, także gdy dane są opóźnione, a dostęp do nich
+darmowy. Dlatego publicznie dostępna jest tylko wersja pokazowa i z niej pochodzą wszystkie zrzuty ekranu.
 
 ### Start
 
@@ -178,10 +187,10 @@ statystyki wybranego okresu, mapa zmian miesiąc po miesiącu i ranking policzon
 ### Kalendarz
 
 Raporty finansowe, walne zgromadzenia, dywidendy i dni bez sesji, od sierpnia 2023 do zapowiedzianych
-terminów w 2027 roku. Ułatwia sprawdzenie, czy za skokiem kursu nie stoi raport. Wydarzenia są wpisywane
-ręcznie, nie przechodzą przez potok.
+terminów w 2027 roku. Ułatwia sprawdzenie, czy za skokiem kursu nie stoi raport. Prawdziwe wydarzenia są
+wpisywane ręcznie i nie przechodzą przez potok. W wersji pokazowej układa je skrypt.
 
-![Zakładka Kalendarz: najbliższe wydarzenia i miesiąc z zaznaczonymi dniami bez sesji](grafiki/strona-kalendarz.png)
+![Zakładka Kalendarz: najbliższe wydarzenia i miesiąc z raportami spółek i dniem bez sesji](grafiki/strona-kalendarz.png)
 
 ### Słownik
 
@@ -197,17 +206,19 @@ działania i tym, co się dzieje przy awarii. Niżej są warstwy danych, użyte 
 
 ### Skąd strona bierze dane
 
-Skrypt, który przygotowuje dla niej dane, najpierw sprawdza pliki. Szuka braku spółki, pustej ceny,
-powtórzonego dnia, daty z przyszłości i mniejszej liczby sesji niż poprzednio. Przy problemie zostawia
-poprzednią wersję, bo lepsza jest stara strona niż zła.
+Skrypt `data_stream.py`, który przygotowuje dla niej dane, najpierw sprawdza pliki gold. Szuka braku
+spółki, pustej ceny, powtórzonego dnia, daty z przyszłości i mniejszej liczby sesji niż poprzednio. Przy
+problemie zostawia poprzednią wersję, bo lepsza jest stara strona niż zła.
 
-Adresu w internecie na razie nie ma. Rozpowszechnianie notowań GPW wymaga umowy licencyjnej, także gdy
-dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty ekranu.
+Dane wersji pokazowej robi `page_random_data.py`. Losuje ceny trzech fikcyjnych spółek dla prawdziwych dni
+sesji, a potem przepuszcza je przez te same funkcje, które liczą zmiany i ranking prawdziwych spółek.
+Po każdej zmianie w kodzie GitHub Actions uruchamia testy, tworzy te dane i publikuje stronę. Gdy test nie
+przejdzie, w internecie zostaje poprzednia wersja.
 
 ## Struktura repozytorium
 
 ```
-├── .github/workflows/       testy.yml, uruchamianie testów po każdym push
+├── .github/workflows/       testy.yml: testy po każdym push, strona.yml: publikacja strony pokazowej
 ├── kod/
 │   ├── data_ingestion.py    producent: Yahoo Finance → Kafka
 │   ├── session.py           granica sesji, podział dni na wysyłane i wstrzymane
@@ -265,7 +276,7 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
   z archiwum GPW.
 - Kontrola nie zna kalendarza giełdy, więc w święto przypadające w dzień roboczy daje fałszywy alarm.
 - Dzień, który nie przyszedł na czas, nie wraca sam. Czeka na ręczne nadrobienie.
-- Kompakcja i odświeżanie danych strony są uruchamiane ręcznie.
+- Kompakcja i odświeżanie strony z prawdziwymi danymi są uruchamiane ręcznie.
 - Nowa spółka wymaga kilku ręcznych kroków, między innymi nowej partycji w Athenie.
 
 ## Rozwój
@@ -276,7 +287,8 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 - [x] kontrola po biegu i zewnętrzny monitoring
 - [x] testy i strona z wynikami (lokalnie)
 - [x] testy uruchamiane automatycznie po każdej zmianie (GitHub Actions)
-- [ ] strona w internecie z automatycznym odświeżaniem, po wyjaśnieniu licencji na dane
+- [x] strona pokazowa w internecie, na wymyślonych danych
+- [ ] prawdziwe notowania na publicznej stronie, po wyjaśnieniu licencji na dane
 - [ ] kalendarz sesji GPW w kontroli
 - [ ] nadrabianie zaległych dni cenami z archiwum GPW
 - [ ] orkiestracja zamiast crona
@@ -284,8 +296,8 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 ## Dane
 
 Notowania pochodzą z Yahoo Finance, a do sprawdzania służy archiwum notowań GPW. Projekt jest prywatny,
-edukacyjny i niekomercyjny. Zrzuty ekranu pokazują działanie strony i nie są źródłem notowań ani poradą
-inwestycyjną.
+edukacyjny i niekomercyjny. Na stronie pokazowej i na zrzutach ekranu ceny, spółki i wydarzenia są
+wymyślone. Nic w projekcie nie jest poradą inwestycyjną.
 
 ## Współpraca z AI
 

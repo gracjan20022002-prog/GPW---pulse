@@ -164,6 +164,20 @@ biegi dają tę samą historię, i przechodzą przez te same funkcje co prawdziw
 to `pokaz/dane.js`, poza repozytorium. Dni wolne giełdy są wpisane do końca 2028 roku; później skrypt zatrzyma się
 z komunikatem. `strona/index.html` rozpoznaje taki plik i pokazuje na każdej zakładce pasek „Dane przykładowe”.
 
+### Publikacja strony pokazowej
+
+Strona pokazowa jest na GitHub Pages: <https://gracjan20022002-prog.github.io/GPW---pulse/>. Publikuje ją
+`.github/workflows/strona.yml` po każdym `push` do `main`: uruchamia testy, tworzy `pokaz/dane.js`, dokłada
+`strona/index.html` i wystawia folder `pokaz`. W pliku jest też harmonogram (poniedziałek–piątek, 18:37 czasu
+polskiego) i ręczne uruchomienie przyciskiem w zakładce Actions. Workflow nie używa żadnych kluczy AWS.
+
+- **Nieudany test zatrzymuje publikację.** Sprawdzono to 23 grudnia 2026 na osobnej gałęzi ze złą ceną
+  startową: 1 test nie przeszedł, dalsze kroki się nie wykonały, a w internecie została poprzednia strona.
+- **Publikować wolno tylko z gałęzi `main`.** Pilnuje tego reguła środowiska `github-pages` w ustawieniach
+  repozytorium.
+- **Po 60 dniach bez aktywności w repozytorium GitHub wyłącza harmonogram.** Strona zostaje wtedy z ostatnimi
+  danymi, a harmonogram trzeba włączyć ręcznie w zakładce Actions.
+
 ## Serwer
 
 Amazon EC2 `t3.micro` z Amazon Linux 2023 i stałym adresem IP. Do S3 i Atheny skrypty wchodzą przez rolę IAM
