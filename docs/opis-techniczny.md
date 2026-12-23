@@ -158,6 +158,12 @@ najpierw dostosować.
 `python kod/data_stream.py` po 18:15, a potem otwarcie `strona/index.html` z dysku. Skrypt pobiera oba pliki
 gold, sprawdza je i zapisuje `strona/dane.js`. Przy problemie kończy się kodem 1 i zostawia poprzedni plik.
 
+`python kod/page_random_data.py` robi dane do pokazowej wersji strony: wymyślone ceny trzech fikcyjnych spółek
+od 14 sierpnia 2023 do dnia uruchomienia. Nie łączy się z AWS. Ceny są losowane ze stałego ziarna, więc kolejne
+biegi dają tę samą historię, i przechodzą przez te same funkcje co prawdziwe (`gold.py`, `data_stream.py`). Wynik
+to `pokaz/dane.js`, poza repozytorium. Dni wolne giełdy są wpisane do końca 2028 roku; później skrypt zatrzyma się
+z komunikatem. `strona/index.html` rozpoznaje taki plik i pokazuje na każdej zakładce pasek „Dane przykładowe”.
+
 ## Serwer
 
 Amazon EC2 `t3.micro` z Amazon Linux 2023 i stałym adresem IP. Do S3 i Atheny skrypty wchodzą przez rolę IAM
@@ -198,13 +204,14 @@ wersjach pozostałych paczek.
 
 ## Testy
 
-`pytest kod/ -v` uruchamia 68 testów w ok. sekundę. Żaden nie łączy się z AWS ani z Kafką.
+`pytest kod/ -v` uruchamia 77 testów w ok. sekundę. Żaden nie łączy się z AWS ani z Kafką.
 
 | Plik | Ile | Co sprawdza |
 |---|---|---|
 | `test_session.py` | 18 | granica 17:55 latem, zimą i w UTC oraz podział dni na wysyłane i wstrzymane |
 | `test_data_stream.py` | 15 | sprawdzanie plików gold, dane dla strony, zapis i odczyt `dane.js` |
 | `test_control.py` | 13 | ocena logu, na prawdziwym bloku z 18 września i jego zepsutych wersjach |
+| `test_page_random_data.py` | 9 | wymyślone dane: dni sesji, stałe ceny z tego samego ziarna, wydarzenia, brak prawdziwych spółek |
 | `test_gold.py` | 8 | zmiany procentowe, wybór pełnego miesiąca, ranking i kolejność kolumn |
 | `test_silver.py` | 7 | dwie różne ceny, powtórki, pusta cena, brak spółki, jeden wiersz na dzień |
 | `test_path.py` | 7 | sprawdzanie dat: brak sesji, data z przyszłości, różna liczba dni, brak spółki |

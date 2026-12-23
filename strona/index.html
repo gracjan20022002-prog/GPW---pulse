@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>GPW Pulse</title>
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800;900&family=Source+Code+Pro:wght@400;600&display=swap">
 <style>
 /* Układ: nawigacja z przełącznikiem animacji; pierwszy ekran (nagłówek z linią pulsu, „od ostatniej wizyty”, stos kart 3D); pasek notowań; karty notowań; siatka 3D z wyostrzaniem; słownik i projekt; stopka. Jeden motyw: czerń i czerwień. */
@@ -481,6 +482,14 @@ footer .wrap{display:flex;flex-direction:column;gap:4px}
 .brak h2{font-size:clamp(28px,3.2vw,38px);letter-spacing:-.025em;font-weight:900;margin:0 0 12px;line-height:1.05}
 .brak p{margin:0;max-width:60ch;font-size:18px;color:var(--tekst2)}
 .brak code{font-family:var(--mono);color:var(--tekst)}
+/* strona pokazowa (w dane.js jest pokaz:true): pasek pod zakładkami, widoczny cały czas */
+nav.glowna .pokaz-pasek{border-top:1px solid var(--linia);background:var(--pow2);color:var(--tekst);font-size:14px;line-height:1.35}
+nav.glowna .pokaz-pasek .wrap{display:block;padding-block:7px}
+.pokaz-pasek b{color:#FF7A7C}
+.pokaz .slw-lewa{top:calc(env(safe-area-inset-top,0px) + 112px)}
+.pokaz .prj-h{scroll-margin-top:16px}
+html.pokaz{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 110px)}
+@media (max-width:700px){.pokaz-pasek .dluzej{display:none}}
 </style>
 
 <nav class="glowna" aria-label="Zakładki">
@@ -635,7 +644,12 @@ function brakDanych(){
 if(!D||!D.daty||D.daty.length<2||!D.ceny||!D.ranking){brakDanych();return;}
 var DATY=D.daty,C=D.ceny;
 var N=DATY.length,OST=N-1;
-var SP=[{t:'CBF',nazwa:'Cyber_Folks'},{t:'SNT',nazwa:'Synektik'},{t:'XTB',nazwa:'XTB'}];
+// strona pokazowa: dane.js z kod/page_random_data.py ma pokaz:true oraz własne spolki i wydarzenia; bez nich zostają prawdziwe
+var POKAZ=D.pokaz===true;
+var SP=D.spolki||[{t:'CBF',nazwa:'Cyber_Folks'},{t:'SNT',nazwa:'Synektik'},{t:'XTB',nazwa:'XTB'}];
+// spółki z pliku dostają po kolei te same trzy kolory
+if(D.spolki)['--cbf','--snt','--xtb'].forEach(function(k,i){if(SP[i])document.documentElement.style.setProperty('--'+SP[i].t.toLowerCase(),'var('+k+')');});
+var NAZWY={GPW:'GPW'};SP.forEach(function(s){NAZWY[s.t]=s.nazwa;});
 SP.forEach(function(s){s.dane=C[s.t];s.cena=s.dane[OST];s.poprz=s.dane[OST-1];s.zl=s.cena-s.poprz;s.pr=(s.cena/s.poprz-1)*100;s.kol='var(--'+s.t.toLowerCase()+')';});
 
 // ---------- pomocnicze ----------
@@ -662,6 +676,22 @@ function pelna(iso){return ddmm(iso)+'.'+iso.slice(0,4);}
 document.getElementById('prj-ost').textContent=dzien(DATY[OST])+'.'+DATY[OST].slice(0,4);
 document.getElementById('prj-sesje').textContent=N;
 document.getElementById('prj-plik').textContent=D.wygenerowano?pelna(D.wygenerowano.slice(0,10))+', '+D.wygenerowano.slice(11):'brak';
+if(D.spolki)[].slice.call(document.querySelectorAll('.kal-legenda span'),0,3).forEach(function(e,i){if(SP[i])e.innerHTML='<i style="background:'+SP[i].kol+'"></i>'+SP[i].nazwa;});
+
+// ---------- strona pokazowa: pasek na każdej zakładce, tytuł karty, stopka i teksty, które mówią o prawdziwych notowaniach ----------
+if(POKAZ)(function(){
+  document.documentElement.classList.add('pokaz');
+  document.title='GPW Pulse: dane przykładowe';
+  var b=document.createElement('div');b.className='pokaz-pasek';
+  b.innerHTML='<div class="wrap"><b>Dane przykładowe.</b> Ceny, spółki i wydarzenia są wymyślone.<span class="dluzej"> Strona pokazuje pracę nad projektem i nie służy celom komercyjnym.</span></div>';
+  document.querySelector('nav.glowna').appendChild(b);
+  function tekst(co,html){document.querySelector(co).innerHTML=html;}
+  tekst('.hero .pod','Notowania, zmiany i wykresy trzech wymyślonych spółek, sesja po sesji.');
+  tekst('#projekt-skrot p','W projekcie notowania po każdej sesji przechodzą przez potok danych w chmurze. Tutaj zamiast nich są wymyślone ceny, policzone tymi samymi funkcjami.');
+  tekst('.prj-wstep','GPW Pulse jest projektem edukacyjnym z'+NB+'zakresu inżynierii danych. Ta strona pokazuje go na wymyślonych cenach trzech fikcyjnych spółek od '+pelna(DATY[0])+', bo publiczne udostępnianie prawdziwych notowań wymaga umowy z'+NB+'GPW. Prawdziwe dane są aktualizowane w'+NB+'każdy dzień sesji, w'+NB+'pięciu etapach opisanych niżej.');
+  tekst('#prj-plik','przykładowy');
+  tekst('footer span','Dane przykładowe: ceny, spółki i wydarzenia są wymyślone. Strona pokazuje pracę nad projektem i nie służy celom komercyjnym. To nie jest porada inwestycyjna.');
+})();
 
 // ---------- ruch: domyślnie włączony (decyzja 20.10), przełącznik na stronie go wyłącza ----------
 var wybor=null;try{wybor=localStorage.getItem('gpwpulse-ruch');}catch(e){}
@@ -711,7 +741,7 @@ pokazRuch();
   document.getElementById('karty').innerHTML=SP.map(function(s){
     var p=punkty(s.dane,OD,w,h,10),ost=p[p.length-1];
     var pole='M0,'+h+' L'+linia(p).split(' ').join(' L')+' L'+w+','+h+' Z';
-    return '<a class="spolka" href="#notowania"><div class="g"><span class="n"><i style="background:'+s.kol+'"></i>'+s.nazwa+(s.t!=='XTB'?' <small>'+s.t+'</small>':'')+'</span><span class="c num">'+fmt(s.cena)+NB+'zł</span></div>'+
+    return '<a class="spolka" href="#notowania"><div class="g"><span class="n"><i style="background:'+s.kol+'"></i>'+s.nazwa+(POKAZ?' <small>spółka fikcyjna</small>':(s.t!=='XTB'?' <small>'+s.t+'</small>':''))+'</span><span class="c num">'+fmt(s.cena)+NB+'zł</span></div>'+
       '<div class="g"><span class="wz">względem '+ddmm(DATY[OST-1])+'</span><span class="z num '+kl(s.pr)+'"><span aria-hidden="true">'+strz(s.pr)+'</span><span class="ukryte">'+slowo(s.pr)+'</span> '+znak(s.zl)+fmt(s.zl)+NB+'zł ('+znak(s.pr)+fmt(s.pr)+'%)</span></div>'+
       '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g-'+s.t+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+s.kol+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+s.kol+';stop-opacity:0"/></linearGradient></defs>'+
       '<path d="'+pole+'" style="fill:url(#g-'+s.t+')"/><polyline points="'+linia(p)+'" fill="none" style="stroke:'+s.kol+'" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></a>';
@@ -726,7 +756,7 @@ pokazRuch();
   var stos=document.getElementById('stos'),scena=document.getElementById('scena'),OD=N-40;
   stos.innerHTML=SP.map(function(s,i){
     return '<a class="karta" href="#notowania" data-i="'+i+'" style="--kolor:'+s.kol+'" aria-label="'+s.nazwa+', '+fmt(s.cena)+' zł, '+slowo(s.pr)+' '+fmt(s.pr)+'%">'+
-      '<div class="nz"><span><i></i>'+s.nazwa+'</span><small class="num">'+s.t+'</small></div>'+
+      '<div class="nz"><span><i></i>'+s.nazwa+'</span><small class="num">'+(POKAZ?'spółka fikcyjna':s.t)+'</small></div>'+
       '<div><div class="cena num">'+fmt(s.cena)+NB+'zł</div><div class="zm num '+kl(s.pr)+'" aria-hidden="true">'+strz(s.pr)+' '+znak(s.pr)+fmt(s.pr)+'%</div></div>'+
       '<svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+linia(punkty(s.dane,OD,300,60,6))+'" fill="none" style="stroke:'+s.kol+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></a>';
   }).join('');
@@ -931,13 +961,13 @@ var rysujWykres=(function(){
   var svg=document.getElementById('wyk-svg'),rys=document.getElementById('wyk-rys'),dym=document.getElementById('wyk-dymek'),opis=document.getElementById('wyk-opis');
   var sek=document.getElementById('wykresy'),panel=document.getElementById('wyk-panel');
   var sOd=document.getElementById('wyk-s-od'),sDo=document.getElementById('wyk-s-do'),zakres=document.getElementById('wyk-zakres'),dOd=document.getElementById('wyk-d-od'),dDo=document.getElementById('wyk-d-do');
-  var st={od:0,do:OST,on:{CBF:true,SNT:true,XTB:true},tryb:'cena',okres:6,anim:true};
+  var st={od:0,do:OST,on:{},tryb:'cena',okres:6,anim:true};
+  SP.forEach(function(s){st.on[s.t]=true;});
   var NS='http://www.w3.org/2000/svg';
   function zl(x){return x.toFixed(2).replace('.',',')+NB+'zł';}
   function kolorT(t){return 'var(--'+t.toLowerCase()+')';}
   function pr(x){return znak(x)+Math.abs(x).toFixed(1).replace('.',',')+'%';}
   // karty spółek
-  var KZ={CBF:'Cyber_Folks',SNT:'Synektik',XTB:'XTB'};
   document.getElementById('wyk-karty').innerHTML=SP.map(function(s){
     return '<button type="button" class="wk" data-t="'+s.t+'" aria-pressed="false" style="--kolor:'+s.kol+'"><span class="n"><i></i>'+s.nazwa+'</span><span class="c num">'+zl(s.cena)+'</span><span class="z num '+kl(s.pr)+'"><span aria-hidden="true">'+strz(s.pr)+'</span><span class="ukryte">'+slowo(s.pr)+'</span> '+znak(s.zl)+fmt(s.zl)+NB+'zł ('+znak(s.pr)+fmt(s.pr)+'%)</span><span class="wz">względem '+ddmm(DATY[OST-1])+'</span></button>';
   }).join('');
@@ -1083,7 +1113,7 @@ var rysujWykres=(function(){
     var zn=e.target&&e.target.closest?e.target.closest('.zn'):null;
     if(zn){var tu=zn.getAttribute('data-i').split(',').map(function(k){return window.WYD_ALL[+k];}),d0=tu[0].d,wiele=tu.some(function(w){return w.d!==d0;});
       if(geo.znl){var zx=zn.getAttribute('data-x');geo.znl.setAttribute('x1',zx);geo.znl.setAttribute('x2',zx);geo.znl.style.display='';}
-      dym.innerHTML=(wiele?'<b>'+KZ[tu[0].t]+' · '+tu.length+' '+wydarzen(tu.length)+'</b>':'<b>'+DNI[data0(d0).getDay()]+', '+ddmm(d0)+'.'+d0.slice(0,4)+'</b>')+tu.map(function(w){return '<div style="grid-template-columns:auto 1fr"><i style="background:'+kolorT(w.t)+'"></i>'+(wiele?ddmm(w.d)+'.'+w.d.slice(0,4)+' · ':KZ[w.t]+': ')+w.tyt+'</div><div style="display:block;color:var(--tekst2)">'+w.op+(w.szcz?'. '+w.szcz:'')+'</div>';}).join('');
+      dym.innerHTML=(wiele?'<b>'+NAZWY[tu[0].t]+' · '+tu.length+' '+wydarzen(tu.length)+'</b>':'<b>'+DNI[data0(d0).getDay()]+', '+ddmm(d0)+'.'+d0.slice(0,4)+'</b>')+tu.map(function(w){return '<div style="grid-template-columns:auto 1fr"><i style="background:'+kolorT(w.t)+'"></i>'+(wiele?ddmm(w.d)+'.'+w.d.slice(0,4)+' · ':NAZWY[w.t]+': ')+w.tyt+'</div><div style="display:block;color:var(--tekst2)">'+w.op+(w.szcz?'. '+w.szcz:'')+'</div>';}).join('');
       dym.hidden=false;var w0=dym.offsetWidth,lw=x+16;if(lw+w0>geo.W-8)lw=x-16-w0;dym.style.left=Math.max(0,lw)+'px';dym.style.top='36px';geo.kur.style.display='none';return;}
     if(geo.znl)geo.znl.style.display='none';
     var i=Math.round((x-geo.mL)/geo.pw*geo.n);if(i<0||i>geo.n){schowajDymek();return;}
@@ -1275,7 +1305,7 @@ var slownik=(function(){
 // ---------- kalendarz (szkic): zakładka pokazywana pod #kalendarz ----------
 (function(){
   // typ: raport, wstepne, wz, dyw, wolne; st: status; szcz: co warto wiedzieć
-  var WYD=[
+  var WYD=D.wydarzenia||[
     // historia 08.2023–12.2025, zebrana 21.10.2026:
     // - raporty Cyber_Folks: daty publikacji ze strony relacji inwestorskich spółki;
     // - raporty XTB: harmonogramy RB 1/2023, 1/2024 i 2/2025 (raport roczny za 2023 potwierdzony RB 9/2024);
@@ -1373,7 +1403,6 @@ var slownik=(function(){
     {d:'2027-08-04',t:'SNT',typ:'raport',tyt:'Raport kwartalny',op:'kwiecień–czerwiec 2027',st:'zapowiedziany'}
   ];
   window.WYD_ALL=WYD;
-  var NAZWY={CBF:'Cyber_Folks',SNT:'Synektik',XTB:'XTB',GPW:'GPW'};
   var ETYK={raport:'raport',wstepne:'wyniki',wz:'WZ',dyw:'dywidenda',wolne:''};
   var MIES=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
   var MSK=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
@@ -1391,8 +1420,8 @@ var slownik=(function(){
       '<span class="kto"><i></i>'+NAZWY[w.t]+'</span><span class="co">'+w.tyt+(w.typ==='wolne'?' · '+w.op:'<br>'+w.op)+'</span>'+
       (w.st?'<span class="status">'+w.st+'</span>':'')+'</article>';
   }).join('');
-  // siatka miesiąca: od stycznia 2026 do sierpnia 2027
-  var OD=new Date(2026,0,1),DO=new Date(2027,7,1);
+  // siatka miesiąca: od stycznia 2026 do sierpnia 2027; w pokazie od stycznia roku ostatniej sesji do grudnia następnego
+  var ROK=+DATY[OST].slice(0,4),OD=POKAZ?new Date(ROK,0,1):new Date(2026,0,1),DO=POKAZ?new Date(ROK+1,11,1):new Date(2027,7,1);
   var pierwszy=przyszle.length?data(przyszle[0].d):teraz,m=new Date(pierwszy.getFullYear(),pierwszy.getMonth(),1);
   var tlo=document.querySelector('.kal-tlo'),siatka=document.getElementById('kal-siatka'),tytul=document.getElementById('kal-miesiac'),wstecz=document.getElementById('kal-wstecz'),dalej=document.getElementById('kal-dalej'),dymek=document.getElementById('dymek');
   function rysuj(){
@@ -1444,8 +1473,10 @@ var slownik=(function(){
   // Liczby z biegu 22.10.2026 wpisane na stałe (decyzja D4 a z 23.10); z pliku dane.js: ostatnia sesja, liczba sesji, pierwsza sesja wiersze Atheny, zapytania, notowania, wiadomości i pełne miesiące Golda, wiadomości Kafki, rozmiar pliku w S3 (rozmiar_dzienne z data_stream.py; bez niego liczba z 22.10) (decyzje 26.10). Kontrola: stały fakt z kodu.
   var projekt=(function(){
     var sek=document.getElementById('projekt'),widokEl=document.getElementById('prj-widok');
-    var BIEG='Ostatni bieg, 22.10.2026';
-    var NS=SP.length,SES='Ostatnia sesja, '+pelna(DATY[OST]),STAN='Stan na '+pelna(DATY[OST]);
+    var BIEG=POKAZ?'Prawdziwy bieg, 22.10.2026':'Ostatni bieg, 22.10.2026';
+    var NS=SP.length,SES=POKAZ?'Dane przykładowe':'Ostatnia sesja, '+pelna(DATY[OST]),STAN=POKAZ?'Dane przykładowe':'Stan na '+pelna(DATY[OST]);
+    // wzory zapisu w warstwach: w pokazie z wymyślonej ceny, bez prawdziwego notowania
+    var WZ=POKAZ?{s:SP[0].t,d:DATY[OST],c:String(SP[0].cena),z:String(SP[0].pr),b:''}:{s:'CBF.WA',d:'2026-10-22',c:'195.10000610351562',z:'0.6188820241386228',b:' · 825 wierszy'};
     // pełne miesiące jak w gold.py: bez pierwszego i ostatniego miesiąca i z co najmniej 15 sesjami (MIN_DNI)
     var PM=(function(){var m={};DATY.forEach(function(d){var k=d.slice(0,7);m[k]=(m[k]||0)+1;});var k=Object.keys(m).sort();
       return {wsz:k.length*NS,pelne:k.filter(function(x,i){return i>0&&i<k.length-1&&m[x]>=15;}).length*NS};})();
@@ -1477,14 +1508,14 @@ var slownik=(function(){
        aw:'Mniej notowań niż w poprzednim pliku: skrypt przerywa pracę przed zapisem.'},
       {e:3,nazwa:'Amazon Athena',rola:'warstwa silver',narz:'SQL, pyathena, katalog AWS Glue',gdzie:'chmura AWS, wywołanie z EC2',godz:'18:10',l:String(NS*N),lo:'wierszy w warstwie silver ('+NS+' × '+N+')',lk:STAN,
        opis:'Zapytanie SQL łączy tabele bronze i live. Program Silver usuwa powtórzone dni, sprawdza wynik i zapisuje oczyszczone dane w pliku CSV na serwerze.',
-       aw:'Brak albo nadmiar spółki: program Silver przerywa pracę z błędem. Pustą cenę i powtórzony dzień usuwa bez komunikatu, a przy dwóch cenach z jednego dnia zostawia przypadkową.'},
+       aw:'Brak albo nadmiar spółki, pusta cena albo dwie różne ceny z jednego dnia: program Silver przerywa pracę z komunikatem, poprzedni plik zostaje bez zmian, a Gold nie rusza. Dzień powtórzony z tą samą ceną usuwa bez komunikatu.'},
       {e:3,nazwa:'pandas',rola:'warstwa gold',narz:'Python, pandas 3.0, boto3',gdzie:'Amazon EC2, harmonogram cron',godz:'18:10',l:String(PM.pelne),lo:'pełnych miesięcy spółek w rankingu, ze '+PM.wsz,lk:STAN,
        opis:'Program Gold liczy dzienne zmiany procentowe, zmianę przez cały okres i najbardziej zmienny pełny miesiąc każdej spółki. Pełny miesiąc nie jest pierwszym ani ostatnim w danych i ma co najmniej 15 sesji. Oba wyniki trafiają do S3 jako pliki CSV.',
        aw:'Brak wysyłki któregokolwiek z dwóch plików kontrola zgłasza jako awarię.'},
       {e:4,nazwa:'Kontrola',rola:'sprawdza przebieg i wynik',narz:'Python, pyathena, requests',gdzie:'Amazon EC2, harmonogram cron',godz:'18:30',l:'4',lo:'problemy, których szuka w tabeli wynikowej',lk:'W kodzie',
        opis:'Sprawdza zapis przebiegu: zapis każdej spółki, odbiór wiadomości, wysyłkę obu plików i brak błędów. W tabeli wynikowej w Athenie sprawdza notowanie z bieżącej sesji, brak dat z przyszłości i jednakową liczbę dni u wszystkich spółek.',
        aw:'Nieprawidłowość albo brak zgłoszenia o 18:30: usługa monitorująca wysyła e-mail.'},
-      {e:5,nazwa:'Strona',rola:'publikacja',narz:'HTML, CSS, JavaScript, SVG, three.js',gdzie:'statyczny plik HTML',godz:'po kontroli',l:pelna(DATY[0]),lo:'pierwsza sesja w danych',lk:'Dane',
+      {e:5,nazwa:'Strona',rola:'publikacja',narz:'HTML, CSS, JavaScript, SVG, three.js',gdzie:'statyczny plik HTML',godz:'po kontroli',l:pelna(DATY[0]),lo:'pierwsza sesja w danych',lk:POKAZ?'Dane przykładowe':'Dane',
        opis:'Statyczny plik HTML, generowany na podstawie danych z warstwy gold. Wykresy są rysowane w przeglądarce jako grafika SVG, a siatka na stronie startowej w bibliotece three.js.',
        aw:'Przy awarii biegu strona zostaje z danymi z poprzedniej sesji.'}
     ];
@@ -1496,10 +1527,10 @@ var slownik=(function(){
       ['ok. 18:45','Powiadomienie','Przy nieprawidłowości albo braku zgłoszenia usługa monitorująca wysyła e-mail.']
     ];
     var WARSTWY=[
-      {n:'live',k:'--w-live',f:'JSON',gdzie:'S3: live/spolka=…/',opis:'Notowania z bieżącego miesiąca, jeden plik na spółkę i bieg.',kod:'{"sp\\u00f3\\u0142ka": "CBF.WA", "data": "2026-10-22 17:00:00", "cena": 195.10000610351562}'},
-      {n:'bronze',k:'--w-bronze',f:'Parquet',gdzie:'S3: bronze/spolka=…/',opis:'Notowania do końca poprzedniego miesiąca, jeden plik na spółkę.',kod:'CBF.WA.parquet · 825 wierszy\nkolumny: data, cena'},
-      {n:'silver',k:'--w-silver',f:'CSV',gdzie:'EC2: silver/clean_data.csv',opis:'Wszystkie notowania bez powtórzonych dni.',kod:'data,cena,spolka\n2026-10-22 17:00:00,195.10000610351562,CBF.WA'},
-      {n:'gold',k:'--w-gold',f:'CSV',gdzie:'S3: gold/dane_dzienne/, gold/ranking/',opis:'Dane dzienne ze zmianą procentową i miesiącem oraz ranking spółek.',kod:'data,cena,spolka,zmiana_proc,miesiac\n2026-10-22 17:00:00,195.10000610351562,CBF.WA,0.6188820241386228,2026-10'}
+      {n:'live',k:'--w-live',f:'JSON',gdzie:'S3: live/spolka=…/',opis:'Notowania z bieżącego miesiąca, jeden plik na spółkę i bieg.',kod:'{"sp\\u00f3\\u0142ka": "'+WZ.s+'", "data": "'+WZ.d+' 17:00:00", "cena": '+WZ.c+'}'},
+      {n:'bronze',k:'--w-bronze',f:'Parquet',gdzie:'S3: bronze/spolka=…/',opis:'Notowania do końca poprzedniego miesiąca, jeden plik na spółkę.',kod:WZ.s+'.parquet'+WZ.b+'\nkolumny: data, cena'},
+      {n:'silver',k:'--w-silver',f:'CSV',gdzie:'EC2: silver/clean_data.csv',opis:'Wszystkie notowania bez powtórzonych dni.',kod:'data,cena,spolka\n'+WZ.d+' 17:00:00,'+WZ.c+','+WZ.s},
+      {n:'gold',k:'--w-gold',f:'CSV',gdzie:'S3: gold/dane_dzienne/, gold/ranking/',opis:'Dane dzienne ze zmianą procentową i miesiącem oraz ranking spółek.',kod:'data,cena,spolka,zmiana_proc,miesiac\n'+WZ.d+' 17:00:00,'+WZ.c+','+WZ.s+','+WZ.z+','+WZ.d.slice(0,7)}
     ];
     var AWARIE=[
       ['Serwis Yahoo Finance nie odpowiada','Producent zapisuje błąd i nie zmienia zapisu lokalnego. Kontrola zgłasza brak notowania z bieżącej sesji.'],
@@ -1518,7 +1549,7 @@ var slownik=(function(){
       ['Amazon S3','magazyn wszystkich warstw danych'],
       ['AWS Glue, Amazon Athena','katalog tabel i zapytania SQL na plikach w S3'],
       ['pandas, PyArrow','obliczenia na danych i zapis plików Parquet'],
-      ['pytest','38 testów kontroli, sprawdzenia tabeli i reguł sesji'],
+      ['pytest','77 testów: kontrola, tabela wynikowa, reguły sesji, Silver, Gold i dane strony'],
       ['Git, GitHub','kod projektu; serwer pobiera nowe wersje poleceniem git pull']
     ];
     var OGR=[

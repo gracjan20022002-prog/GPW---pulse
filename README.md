@@ -35,7 +35,7 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 | Historia notowań | od sierpnia 2023, ponad 830 sesji na spółkę | liczba wierszy w plikach gold |
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
 | Zgodność z giełdą | 226 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 11 grudnia 2026 | porównanie z archiwum notowań GPW |
-| Testy | 68 testów w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
+| Testy | 77 testów w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
 | Kod potoku | 12 skryptów w Pythonie, ok. 660 linii z opisami | folder `kod/` |
 
 ## Architektura
@@ -218,6 +218,7 @@ dane są opóźnione, a dostęp do nich darmowy. Dlatego tutaj są tylko zrzuty 
 │   ├── path.py              sprawdzenie dat w tabelach Atheny
 │   ├── compaction.py        live/ → bronze/ (Parquet), ze strażnikiem
 │   ├── data_stream.py       dane dla strony z plików gold
+│   ├── page_random_data.py  wymyślone dane do pokazowej wersji strony
 │   ├── wykresy.py           wykres cen z Atheny
 │   ├── ranking.py           wykres rankingu z Atheny
 │   ├── config.py            spółki, bucket, region, baza
