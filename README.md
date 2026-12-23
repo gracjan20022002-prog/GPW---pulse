@@ -306,7 +306,7 @@ Projekt powstał z pomocą asystenta AI (Claude, Anthropic). Podział pracy wygl
 | Autor | Asystent AI |
 |---|---|
 | kod potoku i testy (Python, SQL w Athenie) | wyjaśnianie pojęć i bibliotek na przykładach |
-| postawienie i utrzymanie infrastruktury: EC2, Kafka, S3, Glue, Athena, IAM, cron | notatki projektowe z wariantami rozwiązań i instrukcje krok po kroku |
+| postawienie i utrzymanie infrastruktury: EC2, Kafka, S3, Glue, Athena, IAM, cron | notatki projektowe z wariantami rozwiązań i instrukcje |
 | wybór rozwiązań na każdym etapie | przegląd zmian w kodzie i przewidywanie wyników przed uruchomieniem |
-| wdrożenia i kontrola biegów na serwerze | dokumentacja, w tym ten opis i komentarze w kodzie |
+| wdrożenia i kontrola biegów na serwerze | dokumentacja i komentarze w kodzie |
 | | kod strony (HTML, CSS, JavaScript) według ustaleń autora |
