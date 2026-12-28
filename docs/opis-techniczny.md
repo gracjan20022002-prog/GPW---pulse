@@ -24,6 +24,7 @@ w logu bieg z 18:00 ma zimą godzinę 17:00, a latem 16:00.
 | 18:10 | EC2 | `silver.py`, a po jego powodzeniu `gold.py`, który wysyła wyniki do S3 |
 | 18:30 | EC2 | `control.py` sprawdza log i tabelę w Athenie, wynik idzie do healthchecks.io |
 | do 19:00 | healthchecks.io | czeka na zgłoszenie; jeśli nie przyjdzie żadne, wysyła alarm |
+| 19:15, pon.–pt. | chmura Anthropic | [druga kontrola](#druga-kontrola-w-chmurze): pliki gold, liczba sesji, ceny z archiwum GPW |
 
 Sesja na GPW kończy się o 17:00, ale Yahoo Finance podaje zamknięcie dopiero po kilkudziesięciu minutach.
 O 17:45 potrafiło go jeszcze nie być, stąd start o 18:00 i granica 17:55 w kodzie. W weekend biegi idą tak
@@ -85,6 +86,19 @@ dat z przyszłości, wszystkie spółki mają tyle samo dni i żadnej nie brakuj
 Przy sukcesie wysyła zwykłe zgłoszenie, a przy awarii listę problemów razem z logiem. healthchecks.io wysyła
 mail tylko przy **zmianie stanu**: dwie awarie z rzędu dają jeden mail. Dopóki nie przyjdzie mail o powrocie,
 log trzeba przeglądać codziennie.
+
+### Druga kontrola, w chmurze
+
+Od 14 grudnia 2026, od poniedziałku do piątku o 19:15, działa osobne zaplanowane zadanie w chmurze Anthropic.
+Agent AI (Claude) czyta stan zgłoszeń w healthchecks.io i oba pliki gold z S3, a potem sprawdza:
+
+- godzinę zapisu plików i liczbę sesji na spółkę względem oczekiwanej;
+- ostatnią sesję, powtórzone dni i puste ceny;
+- trzy ceny z ostatniej sesji względem archiwum notowań GPW, co do grosza.
+
+Zadanie zna dni wolne giełdy, więc w święto nie zgłasza fałszywego alarmu. Klucze ma tylko do odczytu i niczego
+nie naprawia. Wysyła jedno powiadomienie na telefon, także przy dobrym wyniku. Brak powiadomienia znaczy, że
+kontrola się nie odbyła; tak było 21 grudnia 2026. Logu na serwerze i Kafki to zadanie nie widzi.
 
 ## Co się dzieje przy awarii
 
@@ -170,7 +184,8 @@ Strona pokazowa jest na GitHub Pages: <https://gracjan20022002-prog.github.io/GP
 `.github/workflows/strona.yml` po każdym `push` do `main`, w dwóch zadaniach. `budowa` uruchamia testy, tworzy
 `pokaz/dane.js`, dokłada `strona/index.html` i pakuje folder `pokaz`. `publikacja` rusza dopiero po udanej
 budowie i wystawia paczkę. W pliku jest też harmonogram (poniedziałek–piątek, 18:37 czasu polskiego) i ręczne
-uruchomienie przyciskiem w zakładce Actions. Workflow nie używa żadnych kluczy AWS.
+uruchomienie przyciskiem w zakładce Actions. GitHub potrafi uruchomić harmonogram z opóźnieniem: w pierwszych
+trzech dniach strona odświeżała się dopiero ok. 23:06. Workflow nie używa żadnych kluczy AWS.
 
 - **Nieudany test zatrzymuje publikację.** Sprawdzono to 23 grudnia 2026, jeszcze przed podziałem na dwa zadania,
   na osobnej gałęzi ze złą ceną startową: 1 test nie przeszedł, dalsze kroki się nie wykonały, a w internecie
@@ -250,7 +265,8 @@ Testów nie mają jeszcze konsument, główna część producenta ani zapis i ka
 Najważniejsze są w [README](../README.md#ograniczenia). Poza nimi:
 
 - Producent wysyła każdy dzień raz. Późniejsza poprawka ceny w Yahoo nie trafi do S3.
-- Kontrola nie zauważy dnia, którego brakuje wszystkim spółkom naraz, jeśli nie jest to dzisiejszy dzień.
+- `control.py` nie zauważy dnia, którego brakuje wszystkim spółkom naraz, jeśli nie jest to dzisiejszy dzień.
+  Wyłapie go kontrola w chmurze, bo zna oczekiwaną liczbę sesji.
 - Strażnik kompakcji nie odróżni skasowanego pliku `bronze` od nowej spółki, bo w obu przypadkach S3
   odpowiada `404`. Kopia sprzed kompakcji ma tylko jedno pokolenie.
 - Dwie kolumny rankingu nazywają się inaczej w pliku (`pierwsza_cena`, `ostatnia_cena`) niż w tabeli Atheny

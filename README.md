@@ -34,11 +34,11 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 
 | Obszar | Stan (grudzień 2026) | Skąd wiadomo |
 |---|---|---|
-| Historia notowań | od sierpnia 2023, ponad 830 sesji na spółkę | liczba wierszy w plikach gold |
+| Historia notowań | od sierpnia 2023, ponad 840 sesji na spółkę | liczba wierszy w plikach gold |
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
-| Zgodność z giełdą | 226 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 11 grudnia 2026 | porównanie z archiwum notowań GPW |
+| Zgodność z giełdą | 250 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 23 grudnia 2026 | porównanie z archiwum notowań GPW |
 | Testy | 77 testów w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
-| Kod potoku | 12 skryptów w Pythonie, ok. 660 linii z opisami | folder `kod/` |
+| Kod potoku | 12 skryptów w Pythonie, ok. 670 linii z opisami | folder `kod/` |
 
 ## Architektura
 
@@ -128,6 +128,12 @@ sprawdza cztery rzeczy:
 Zgłoszenie trafia do healthchecks.io, które działa jak *dead man's switch*. Alarm przychodzi także
 wtedy, gdy zgłoszenia nie ma wcale, bo serwer leży albo cron nie ruszył.
 
+Ta kontrola sprawdza daty, ale nie ceny. Robi to druga, niezależna od serwera: zaplanowane zadanie
+w chmurze, w którym agent AI (Claude) od poniedziałku do piątku liczy sesje w plikach gold i porównuje
+ostatnie ceny z archiwum GPW. Ma dostęp tylko do odczytu i niczego nie zmienia. Wynik przychodzi
+powiadomieniem na telefon, także wtedy, gdy wszystko się zgadza. Brak powiadomienia znaczy więc, że
+kontrola się nie odbyła.
+
 ### Liczby zapisane przed uruchomieniem
 
 Biegi i zmiany mają wynik przewidziany z góry: numer linii w logu, liczbę wierszy, offset
@@ -212,8 +218,8 @@ problemie zostawia poprzednią wersję, bo lepsza jest stara strona niż zła.
 
 Dane wersji pokazowej robi `page_random_data.py`. Losuje ceny trzech fikcyjnych spółek dla prawdziwych dni
 sesji, a potem przepuszcza je przez te same funkcje, które liczą zmiany i ranking prawdziwych spółek.
-Po każdej zmianie w kodzie GitHub Actions uruchamia testy, tworzy te dane i publikuje stronę. Gdy test nie
-przejdzie, w internecie zostaje poprzednia wersja.
+Po każdej zmianie w kodzie, a także codziennie od poniedziałku do piątku, GitHub Actions uruchamia testy,
+tworzy te dane i publikuje stronę. Gdy test nie przejdzie, w internecie zostaje poprzednia wersja.
 
 ## Struktura repozytorium
 
@@ -272,8 +278,7 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 ## Ograniczenia
 
 - Jedno źródło danych, nieoficjalne API Yahoo Finance, bez planu B.
-- Kontrola sprawdza daty, a nie ceny. Złej ceny przy dobrej dacie nie wykryje, stąd ręczne porównania
-  z archiwum GPW.
+- Zła cena przy dobrej dacie nie zatrzyma potoku. Wykryje ją dopiero porównanie z archiwum GPW, już po biegu.
 - Kontrola nie zna kalendarza giełdy, więc w święto przypadające w dzień roboczy daje fałszywy alarm.
 - Dzień, który nie przyszedł na czas, nie wraca sam. Czeka na ręczne nadrobienie.
 - Kompakcja i odświeżanie strony z prawdziwymi danymi są uruchamiane ręcznie.
@@ -288,6 +293,7 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 - [x] testy i strona z wynikami (lokalnie)
 - [x] testy uruchamiane automatycznie po każdej zmianie (GitHub Actions)
 - [x] strona pokazowa w internecie, na wymyślonych danych
+- [x] codzienne porównanie cen z archiwum GPW w chmurze
 - [ ] prawdziwe notowania na publicznej stronie, po wyjaśnieniu licencji na dane
 - [ ] kalendarz sesji GPW w kontroli
 - [ ] nadrabianie zaległych dni cenami z archiwum GPW
