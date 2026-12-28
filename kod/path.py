@@ -1,7 +1,17 @@
-"""Sprawdzenie końca potoku: czy tabela gold w Athenie ma komplet dat.
+"""
+====================================================================================================
+🔎 Date Check: the end of the pipeline in Athena
+Checks if the table gold_dane_dzienne has all the dates it should have. Used by control.py.
+====================================================================================================
+The script looks for four problems:
+- No session for today on a working day.
+- A date from the future.
+- A different number of days between companies.
+- A company that is missing from the table.
 
-Używa go control.py. Uruchomiony osobno wypisuje wynik na ekran, a zmienna DROGA_DATA pozwala
-sprawdzić inny dzień niż dzisiejszy.
+How it runs: as part of control.py or on its own, then it prints the result on the screen. The variable
+DROGA_DATA lets you check a different day.
+====================================================================================================
 """
 import pandas as pd
 from datetime import date
@@ -9,9 +19,10 @@ from config import ticker, WYNIKI_ATHENY, REGION, BAZA
 from pyathena import connect
 import os
 def sprawdz_daty(df, spolki, dzis):
-    """Zwraca listę problemów: brak dzisiejszej sesji, data z przyszłości, różna liczba dni, brak spółki.
+    """Returns a list of problems: no session today, a date from the future, different number of days, missing company.
 
-    Zna dni tygodnia, ale nie kalendarz giełdy, więc święto w dzień roboczy zgłosi jako brak sesji.
+    It knows the days of the week but not the stock exchange calendar, so a holiday on a working day
+    is reported as a missing session.
     """
     problemy = []
     df["dzien"] = pd.to_datetime(df["data"]).dt.date
@@ -33,7 +44,7 @@ def sprawdz_daty(df, spolki, dzis):
             problemy.append(f"{t}: Brak w tabeli")
     return problemy
 def pobierz_dane():
-    """Pobiera spółki i daty z tabeli gold_dane_dzienne w Athenie."""
+    """Downloads companies and dates from the table gold_dane_dzienne in Athena."""
     con = connect(
         s3_staging_dir=WYNIKI_ATHENY,
         region_name=REGION,

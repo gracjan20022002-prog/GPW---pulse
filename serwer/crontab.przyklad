@@ -1,3 +1,15 @@
+# ====================================================================================================
+# ⏰ Server Schedule (cron)
+# Example of the entries that run the pipeline on EC2 every day.
+# ====================================================================================================
+# Entries:
+# 1. The producer and then the consumer, even if the producer ends with an error.
+# 2. Silver and then Gold, only if Silver succeeds.
+# 3. The control script.
+#
+# All steps write to one log, companies/errors.txt. Replace <adres-zgloszen> with your own address from
+# healthchecks.io.
+# ====================================================================================================
 CRON_TZ=Europe/Warsaw
 KAFKA_BOOTSTRAP=localhost:9094
 GOLD_DO_S3=1

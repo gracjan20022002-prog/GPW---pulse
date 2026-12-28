@@ -38,7 +38,7 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
 | Zgodność z giełdą | 250 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 23 grudnia 2026 | porównanie z archiwum notowań GPW |
 | Testy | 77 testów w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
-| Kod potoku | 12 skryptów w Pythonie, ok. 670 linii z opisami | folder `kod/` |
+| Kod potoku | 12 skryptów w Pythonie, ok. 780 linii z opisami | folder `kod/` |
 
 ## Architektura
 

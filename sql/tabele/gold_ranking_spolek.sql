@@ -1,3 +1,10 @@
+-- ====================================================================================================
+-- 🥇 Table gold_ranking_spolek: company ranking
+-- One row per company: its most volatile full month and the price change over the whole period.
+-- ====================================================================================================
+-- Columns are matched by position, not by name. Two of them have different names in the CSV file from
+-- gold.py: pierwsza_cena and ostatnia_cena.
+-- ====================================================================================================
 CREATE EXTERNAL TABLE `gold_ranking_spolek`(
   `spolka` string,
   `miesiac` string,

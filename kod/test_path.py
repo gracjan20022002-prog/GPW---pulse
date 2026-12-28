@@ -1,4 +1,13 @@
-"""Testy sprawdzania dat w path.py na małych tabelach ułożonych pod każdy przypadek."""
+"""
+====================================================================================================
+🧪 Tests: checking dates in path.py
+Small tables prepared for each case, without connecting to Athena.
+====================================================================================================
+The tests cover:
+- Complete data: a normal day and a Saturday without a new session.
+- Problems: a missing company, a date from the future, a different number of days.
+====================================================================================================
+"""
 import pandas as pd
 from datetime import date
 from config import ticker

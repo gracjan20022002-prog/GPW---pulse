@@ -1,4 +1,15 @@
-"""Testy strony pokazowej: dni sesji, powtarzalne ceny, wydarzenia i zgodność z prawdziwym formatem"""
+"""
+====================================================================================================
+🧪 Tests: demo website data
+They check that made-up data can be repeated and has the same shape as the real data.
+====================================================================================================
+The tests cover:
+- Session days: no weekends and no holidays.
+- Prices: the same seed gives the same prices, and a longer period does not change the beginning.
+- Format: the data passes the same checks as the real data and has no real companies in it.
+- Events: a weekend moves to Monday, and the status depends on the date.
+====================================================================================================
+"""
 import pytest
 from datetime import date
 from data_stream import sprawdz_pliki, zbuduj_dane, zapisz_js

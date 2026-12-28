@@ -1,4 +1,14 @@
-"""Testy Silvera: każdy problem z danymi osobno i jeden wiersz na spółkę i dzień."""
+"""
+====================================================================================================
+🧪 Tests: checking prices in the Silver layer
+A small table with three companies and two sessions, broken one thing at a time.
+====================================================================================================
+The tests cover:
+- Checks: different prices for the same day, an empty price, a missing company.
+- No false alarm: a duplicate with the same price and a difference below 0.01 PLN.
+- Result: one row per company and day.
+====================================================================================================
+"""
 import pandas as pd
 import pytest
 from config import ticker

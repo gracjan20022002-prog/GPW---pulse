@@ -1,12 +1,20 @@
-"""Kompakcja: przepisuje zakończone miesiące z live/ (JSON) do bronze/ (Parquet).
+"""
+====================================================================================================
+🥉 Compaction: finished months to the Bronze layer
+Moves prices from many small JSON files (live) to one Parquet file per company (bronze).
+====================================================================================================
+The order is important:
+- Backup: downloads the current bronze files before anything changes.
+- Reading: asks Athena for all days before the current month.
+- Checking: stops when one day has two different prices, a price is empty or a company is missing.
+- Comparing: stops when there are fewer rows than before, because Athena can return only part of the data
+  without any error.
+- Saving: only now it overwrites bronze in S3.
+- Cleaning up: deletes from live/ only the files whose days are all in bronze already.
 
-Uruchamiana ręcznie i tylko lokalnie, bo zapis Parquetu wymaga biblioteki pyarrow, której na EC2
-nie ma. Serwer czyta Parquet przez Athenę i tej biblioteki nie potrzebuje.
-
-Kolejność jest celowa: najpierw kopia obecnego bronze, potem zapytanie do Atheny i porównanie
-liczby wierszy, a na końcu zapis i kasowanie plików z live/. Athena potrafi bez błędu zwrócić część
-danych, dlatego spadek liczby wierszy przerywa skrypt, zanim cokolwiek zostanie nadpisane. Tak samo
-działa kontrola z silver.py: dwie różne ceny tego samego dnia, pusta cena albo brak spółki.
+How it runs: by hand, once a month and only locally. Saving Parquet needs the pyarrow library, which is
+not installed on EC2.
+====================================================================================================
 """
 from datetime import date
 import os
@@ -36,7 +44,7 @@ for t in ticker:
         poprzedni[t] = len(pd.read_parquet(kopia))
     except ClientError as e:
         kod = e.response["Error"]["Code"]
-        # brak pliku oznacza nową spółkę, każdy inny błąd zatrzymuje skrypt
+        # a missing file means a new company, any other error stops the script
         if kod == "404":
             poprzedni[t] = 0
         else:
@@ -59,7 +67,7 @@ for t in ticker:
     sciezka = os.path.join(BASE_DIR, "bronze", f"{t}.parquet")
     wybrana.to_parquet(sciezka, index=False)
     s3.upload_file(sciezka, BUCKET, f"bronze/spolka={t}/{t}.parquet")
-# kasujemy tylko te pliki z live/, których wszystkie dni są już w bronze
+# delete only the files from live/ whose days are all in bronze already
 sprawdzenie = pd.read_sql(f"""SELECT "$path" AS plik, MAX(data) AS ostatni
 FROM live
 GROUP BY "$path"

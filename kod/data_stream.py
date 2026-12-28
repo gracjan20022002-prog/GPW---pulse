@@ -1,10 +1,23 @@
-"""Dane dla strony: pobiera pliki gold z S3, sprawdza je i zapisuje strona/dane.js.
+"""
+====================================================================================================
+🌐 Website Data: Gold files as dane.js
+Downloads both Gold files from S3, checks them and saves them in the format used by the website.
+====================================================================================================
+Before saving, the script checks:
+- The list of companies in both files.
+- Empty prices and repeated days.
+- Number of sessions: the same for every company and not lower than before.
+- Dates: no session from the future.
+- Agreement between files: the last price is the same as in the ranking.
 
-Strona otwiera się wprost z dysku, więc dane dostaje jako plik JavaScript (window.DANE), a nie
-przez zapytanie do serwera. Gdy sprawdzenie znajdzie problem, skrypt kończy się kodem 1 i zostawia
-poprzedni plik bez zmian.
+If something is wrong, it ends with exit code 1 and leaves the previous file unchanged.
 
-Uruchamiany ręcznie, lokalnie, po wieczornym biegu na serwerze.
+Output:
+- strona/dane.js: a JavaScript file that sets window.DANE. The website is opened straight from the disk,
+  so it cannot request data from a server.
+
+How it runs: by hand, locally, after the evening run on the server.
+====================================================================================================
 """
 import json
 import os
@@ -17,7 +30,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POCZATEK = "window.DANE = "
 KONIEC = ";"
 def sprawdz_pliki(dzienne, ranking, spolki, dzis, poprzednie):
-    """Zwraca listę problemów w plikach gold. Pusta lista oznacza, że można zapisać dane strony."""
+    """Returns a list of problems in the gold files. An empty list means the data can be saved."""
     problemy = []
     if set(dzienne['spolka']) != set(spolki):
         problemy.append(f"Spółki w danych dziennych: {sorted(set(dzienne['spolka']))}")
@@ -43,7 +56,7 @@ def sprawdz_pliki(dzienne, ranking, spolki, dzis, poprzednie):
             problemy.append(f"{t}: ostatnia cena: {round(ostatnia, 2)}, w rankingu: {round(w_rankingu, 2)}")
     return problemy
 def zbuduj_dane(dzienne, ranking, spolki):
-    """Zamienia tabele na słownik: wspólna lista dat, lista cen każdej spółki i ranking."""
+    """Turns the tables into a dictionary: shared list of dates, prices of each company and the ranking."""
     tabela = dzienne.pivot(index="dzien", columns="spolka", values="cena").reset_index()
     ceny = {}
     for t in spolki:
@@ -62,7 +75,7 @@ def zbuduj_dane(dzienne, ranking, spolki):
         "ranking": lista
     }
 def wczytaj_poprzednie(sciezka):
-    """Zwraca liczbę sesji w poprzednim dane.js, a 0, gdy pliku jeszcze nie ma."""
+    """Returns the number of sessions in the previous dane.js, or 0 if there is no file yet."""
     if not os.path.exists(sciezka):
         return 0
     with open(sciezka, encoding="utf-8") as plik:
@@ -70,7 +83,7 @@ def wczytaj_poprzednie(sciezka):
     dane = json.loads(tekst.removeprefix(POCZATEK).removesuffix(KONIEC))
     return len(dane["daty"])
 def zapisz_js(dane, sciezka):
-    """Zapisuje słownik jako plik JavaScript z przypisaniem do window.DANE."""
+    """Saves the dictionary as a JavaScript file that sets window.DANE."""
     with open(sciezka, "w", encoding = "utf-8") as plik:
         plik.write(POCZATEK + json.dumps(dane, ensure_ascii=False) + KONIEC)
 if __name__ == "__main__":

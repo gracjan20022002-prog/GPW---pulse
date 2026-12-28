@@ -1,3 +1,7 @@
+# ====================================================================================================
+# 🧪 Tests After Every Change
+# Runs all tests on a clean Linux machine every time code is pushed to GitHub.
+# ====================================================================================================
 name: testy
 
 on: push

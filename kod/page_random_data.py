@@ -1,4 +1,22 @@
-"""Strona pokazowa: wymyślone ceny trzech wymyślonych spółek, przeliczone tymi samymi funkcjami co spółki prawdziwe."""
+"""
+====================================================================================================
+🎲 Demo Website: made-up prices and events
+Creates data for three made-up companies, so that the website can be shown in public.
+====================================================================================================
+The script does the following, in this order:
+- Session days: working days without the stock exchange holidays listed in SWIETA.
+- Prices: random changes with a fixed seed, so every run gives the same prices for the same days.
+- Calculations: the same functions from gold.py and data_stream.py that process the real companies.
+- Events: made-up reports and dividends, and real days off on the stock exchange.
+
+Output:
+- pokaz/dane.js
+
+The list SWIETA ends in 2028. After that the script stops and reports that the new dates are missing.
+
+How it runs: GitHub Actions (strona.yml) or by hand. It does not need access to AWS.
+====================================================================================================
+"""
 import os
 import sys
 import numpy as np
@@ -28,9 +46,11 @@ KALENDARZ = [
              (8, "raport", "Raport półroczny", "styczeń-czerwiec", 0),
              (11, "raport", "Raport kwartalny", "lipiec-wrzesień", 0)]
 def dni_sesji(od, do, swieta):
+    """Returns working days between two dates, without stock exchange holidays."""
     dni = pd.bdate_range(od, do).strftime("%Y-%m-%d").tolist()
     return [d for d in dni if d not in swieta]
 def wymysl_ceny(dni, start, ziarno):
+    """Draws random daily changes and builds the prices of each company from them, starting from START."""
     tabele = []
     for i, t in enumerate(start):
         rng = np.random.default_rng(ziarno + i)
@@ -40,6 +60,7 @@ def wymysl_ceny(dni, start, ziarno):
         tabele.append(pd.DataFrame({"data": [d + " 17:00:00" for d in dni], "cena": ceny, "spolka": t}))
     return pd.concat(tabele, ignore_index=True)
 def policz_gold(ceny):
+    """Calculates the daily table and the ranking with functions from gold.py, in the same shape as the real files."""
     gold = ceny.copy()
     gold["data"] = pd.to_datetime(gold["data"])
     gold = dodaj_zmiany(gold)
@@ -50,10 +71,12 @@ def policz_gold(ceny):
     gold["dzien"] = gold["data"].dt.strftime("%Y-%m-%d")
     return gold, ranking
 def dzien_roboczy(d):
+    """Moves a date from a weekend to the next Monday."""
     while d.weekday() >= 5:
         d = d + timedelta(days=1)
     return d
 def wymysl_wydarzenia(spolki, od, koniec, swieta):
+    """Builds the calendar: days off on the stock exchange, and reports and dividends of each company."""
     wydarzenia = [{"d": d, "t": "GPW", "typ": "wolne", "tyt": "Brak sesji", "op": "dzień wolny na giełdzie"} for d in swieta]
     for i, t in enumerate(spolki):
         for rok in range(int(od[:4]), int(koniec[:4]) + 2):

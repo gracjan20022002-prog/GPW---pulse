@@ -1,10 +1,19 @@
-"""Konsument: przenosi wiadomości z Kafki do S3, do warstwy live/.
+"""
+====================================================================================================
+📤 Consumer: messages from Kafka to S3
+The second step of the pipeline. Moves new prices to the live/ layer as JSON files.
+====================================================================================================
+The script does the following, in this order:
+- Reading: reads the topic until nothing new arrives for 5 seconds.
+- Saving: creates one file per company in S3.
+- Committing: moves the offset only after the files are saved. If the script fails halfway, the messages
+  are read again instead of being lost. Duplicates are removed by silver.py.
 
-Czyta temat, dopóki przez 5 sekund nie przyjdzie nic nowego, i zapisuje jeden plik JSON na spółkę.
-Offset zatwierdza dopiero po zapisie. Awaria w połowie drogi oznacza więc ponowne odczytanie
-wiadomości, a nie ich utratę. Powtórki usuwa silver.py.
+Environment variables:
+- KAFKA_BOOTSTRAP: broker address, required.
 
-Uruchamia go cron na EC2, zaraz po producencie. Wymaga zmiennej KAFKA_BOOTSTRAP.
+How it runs: cron on EC2, right after the producer.
+====================================================================================================
 """
 from kafka import KafkaConsumer
 from json import loads, dumps
@@ -38,7 +47,7 @@ if odebrane:
         zawartosc = "\n".join(dumps(w) for w in wiadomosci)
         nowy_plik = datetime.now().strftime(f"%Y-%m-%dT%H-%M-%S-{tick}") + ".json"
         s3.put_object(Bucket=BUCKET, Key=f"live/spolka={tick}/{nowy_plik}", Body=zawartosc.encode("utf-8"))
-# dopiero teraz, po zapisie do S3, offset idzie do przodu
+# the offset moves forward only now, after saving to S3
 consumer.commit()
 print(f"Odebrano {sum(len(w) for w in odebrane.values())} wiadomości")
 consumer.close()

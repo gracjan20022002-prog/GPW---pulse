@@ -1,4 +1,14 @@
-"""Testy reguł sesji: granica godziny latem i zimą, w strefie polskiej i w UTC, oraz podział dni."""
+"""
+====================================================================================================
+🧪 Tests: session rules
+They check both functions from session.py with selected times and dates.
+====================================================================================================
+The tests cover:
+- Time limit: one minute before it, exactly at it and after it.
+- Time zones: Polish time and UTC, in summer and in winter.
+- Splitting days: a normal day, a weekend, missing days and sending them later.
+====================================================================================================
+"""
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
 from session import dzien_do_pominiecia, STREFA, podziel_daty

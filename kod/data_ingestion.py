@@ -1,17 +1,24 @@
-"""Producent: pobiera kursy z Yahoo Finance i wysyła nową sesję do Kafki.
+"""
+====================================================================================================
+📥 Producer: prices from Yahoo Finance to Kafka
+The first step of the pipeline. Sends today's closing price to Kafka, one message per company.
+====================================================================================================
+For each company the script does the following, in this order:
+- Reading memory: the file companies/<company>.txt lists the days that were already sent.
+- Downloading prices: asks Yahoo Finance for three years of data and skips a session that is still open.
+- Splitting days: sends only today's session. Earlier missing days are held back and written to the log,
+  because Yahoo can return wrong prices for past days. The control script reports them as a failure.
+- Sending: waits for the broker to confirm every message.
+- Saving memory: only after all messages are confirmed. Otherwise the file stays unchanged and the day
+  still counts as not sent.
 
-Dla każdej spółki porównuje odpowiedź Yahoo z plikiem companies/<spółka>.txt, czyli z pamięcią
-dni już wysłanych. Do Kafki trafia tylko bieżąca sesja, bo ceny wcześniejszych dni Yahoo potrafi
-podać błędnie. Dni zaległe są wstrzymywane i opisane w logu, a kontrola zgłasza je jako awarię.
+Environment variables:
+- KAFKA_BOOTSTRAP: broker address, required.
+- NADROB=1: also sends the missing days. Only by hand, after checking the prices in the GPW archive.
+- PRODUCENT_DATA: pretends that today is a different date. Only for tests.
 
-Pamięć zapisuje się dopiero wtedy, gdy broker potwierdzi każdą wiadomość. Jeśli nie potwierdzi,
-plik zostaje bez zmian i dzień dalej liczy się jako niewysłany.
-
-Uruchamia go cron na EC2, zaraz po nim startuje konsument.
-Zmienne środowiskowe:
-    KAFKA_BOOTSTRAP  adres brokera, wymagany
-    NADROB=1         wysyła też dni zaległe, tylko ręcznie i po sprawdzeniu cen w archiwum GPW
-    PRODUCENT_DATA   udaje inną bieżącą datę, tylko do testów
+How it runs: cron on EC2. The consumer starts right after it.
+====================================================================================================
 """
 import requests
 from datetime import datetime
@@ -76,7 +83,7 @@ for tick in ticker:
             for t, c in con:
                 if t and c is not None:
                     data = datetime.fromtimestamp(t).date()
-                    # sesja jeszcze trwa, więc ta cena nie jest zamknięciem
+                    # the session is still open, so this is not a closing price
                     if data == pomin:
                         pominiete = True
                         continue
@@ -91,13 +98,13 @@ for tick in ticker:
             else:
                 for data in do_wyslania:
                     try:
-                        # get() czeka na potwierdzenie brokera, samo send() wraca od razu
+                        # get() waits for the broker to confirm, send() alone returns immediately
                         producer.send('gpw_tracker', value={"spółka":f"{tick}", "data": f"{data} 17:00:00", "cena": dane[data]}).get(timeout=10)
                         wyslane += 1
                     except KafkaError:
                         logging.error(f"{data} Wystąpił błąd w dostarczeniu danych o spółce {tick} ")
                         flaga = False
-            # pamięć zapisujemy tylko po potwierdzeniu wszystkich wiadomości
+            # save the memory only after all messages are confirmed
             if flaga:
                 with open(os.path.join(BASE_DIR, "companies", f"{tick}.txt"), "w", encoding = "utf-8") as plik:
                     for data in posortowane:

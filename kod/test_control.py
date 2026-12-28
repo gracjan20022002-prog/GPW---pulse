@@ -1,4 +1,14 @@
-"""Testy oceny logu w control.py. Wzorem jest prawdziwy log biegu z 18.09.2026."""
+"""
+====================================================================================================
+🧪 Tests: reading the log in control.py
+The pattern is a real run log from 2026-09-18. Each test changes one thing in it.
+====================================================================================================
+The tests cover:
+- Good runs: a day with a session and a Saturday without new prices.
+- Failures: broker down, nothing read from Kafka, Yahoo error, no Gold files, held back days.
+- Cutting the log: a few days in one file, a repeated check, a file without the start of a run.
+====================================================================================================
+"""
 import os
 from config import ticker
 from control import sprawdz_blok, wytnij_blok

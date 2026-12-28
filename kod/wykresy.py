@@ -1,4 +1,14 @@
-"""Wykres cen trzech spółek w czasie, z tabeli gold w Athenie. Uruchamiany ręcznie, lokalnie."""
+"""
+====================================================================================================
+📈 Chart: prices of the three companies over time
+Draws all sessions from the table gold_dane_dzienne in Athena.
+====================================================================================================
+Output:
+- wykresy/wykres3spolek.png and a window with the chart.
+
+How it runs: by hand, locally.
+====================================================================================================
+"""
 import pandas as pd
 import matplotlib.pyplot as plt
 import os

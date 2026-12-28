@@ -1,4 +1,14 @@
-"""Testy danych dla strony: każde sprawdzenie osobno, budowa danych, zapis i odczyt dane.js."""
+"""
+====================================================================================================
+🧪 Tests: website data
+Small tables with three companies and two sessions, broken one thing at a time.
+====================================================================================================
+The tests cover:
+- Checks: each check from data_stream.py on its own, and complete data without problems.
+- Building data: dates, prices and the order of the ranking.
+- File dane.js: saving, reading, overwriting, a missing file and a broken file.
+====================================================================================================
+"""
 import json
 import os
 import pandas as pd

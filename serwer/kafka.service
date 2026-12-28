@@ -1,3 +1,9 @@
+# ====================================================================================================
+# 📨 systemd Service: Kafka broker
+# Starts the broker together with the server and restarts it after a failure.
+# ====================================================================================================
+# The memory of the broker is limited to 512 MB, because the server is small.
+# ====================================================================================================
 [Unit]
 Description=Kafka broker (KRaft)
 After=network.target

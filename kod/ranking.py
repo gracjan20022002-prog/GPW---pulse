@@ -1,4 +1,14 @@
-"""Wykres zmiany ceny za cały okres, z tabeli rankingu w Athenie. Uruchamiany ręcznie, lokalnie."""
+"""
+====================================================================================================
+📊 Chart: price change over the whole period
+Compares the companies with bars, from the biggest growth. Data: gold_ranking_spolek in Athena.
+====================================================================================================
+Output:
+- wykresy/ranking.png and a window with the chart.
+
+How it runs: by hand, locally.
+====================================================================================================
+"""
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import os

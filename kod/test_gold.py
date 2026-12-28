@@ -1,4 +1,15 @@
-"""Testy Golda: zmiany dzienne, cały okres, pełne miesiące, ranking i kolejność kolumn."""
+"""
+====================================================================================================
+🧪 Tests: calculations of the Gold layer
+Seven days and two companies, with prices that make the result easy to calculate by hand.
+====================================================================================================
+The tests cover:
+- Daily changes and the change over the whole period.
+- Full months: without the first, the last and too short ones.
+- Ranking: the most volatile month of each company.
+- Columns: names and order, because the Athena tables read them by position.
+====================================================================================================
+"""
 import pandas as pd
 import pytest
 from config import ticker

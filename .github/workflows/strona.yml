@@ -1,3 +1,12 @@
+# ====================================================================================================
+# 🌐 Publishing the Demo Website
+# Builds the website with made-up data and publishes it after every change in main and on weekdays.
+# ====================================================================================================
+# Jobs:
+# - budowa: runs the tests, creates new data and packs the website. A failed test stops the publication.
+# - publikacja: publishes the package on GitHub Pages. It is a separate job, so that the package has time
+#   to be saved.
+# ====================================================================================================
 name: strona
 
 on:

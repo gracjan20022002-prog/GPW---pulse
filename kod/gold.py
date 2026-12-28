@@ -1,12 +1,22 @@
-"""Liczy dzienne zmiany cen i ranking spółek.
-Powstają dwa pliki:
-    dane_dzienne.csv  każda sesja ze zmianą procentową do poprzedniej i miesiącem
-    ranking.csv       wiersz na spółkę: zmiana za cały okres i najbardziej zmienny pełny miesiąc
+"""
+====================================================================================================
+🥇 Gold Layer: price changes and company ranking
+Turns clean prices into two tables that are ready for reports and for the website.
+====================================================================================================
+The script calculates:
+- Daily change: percentage difference from the previous session of the same company.
+- Change over the whole period: from the first to the last price of a company.
+- Monthly volatility: standard deviation of the daily changes.
+- Ranking: the most volatile full month of each company. The first and the last month of data are left
+  out, and so are months shorter than MIN_DNI, because a few sessions do not give a comparable result.
 
-Zmienność miesiąca to odchylenie standardowe dziennych zmian. Pierwszy i ostatni miesiąc danych
-oraz miesiące krótsze niż MIN_DNI odpadają, bo kilka sesji nie daje porównywalnego wyniku.
+Output:
+- dane_dzienne.csv: one row per company and session.
+- ranking.csv: one row per company.
 
-Uruchamia go cron na EC2 po silver.py. Przy GOLD_DO_S3=1 wysyła oba pliki do S3, gdzie czytają je tabele w Athenie.
+How it runs: cron on EC2, after silver.py succeeds. With GOLD_DO_S3=1 both files go to S3, where the
+Athena tables read them.
+====================================================================================================
 """
 import pandas as pd
 import os
@@ -15,25 +25,25 @@ from config import BUCKET
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIN_DNI = 15
 def dodaj_zmiany(gold):
-    """Dopisuje zmianę procentową do poprzedniej sesji tej samej spółki i miesiąc."""
+    """Adds the month and the percentage change from the previous session of the same company."""
     gold["zmiana_proc"] = (gold.groupby("spolka")["cena"].pct_change())*100
     gold["miesiac"] = gold["data"].dt.to_period("M")
     return gold
 def licz_caly_okres(gold):
-    """Zwraca wiersz na spółkę: pierwsza cena, ostatnia cena i zmiana między nimi w procentach."""
+    """Returns one row per company: first price, last price and the change between them in percent."""
     calk_zmiana = gold.groupby("spolka")["cena"].agg(["first", "last"]).reset_index()
     calk_zmiana["calk_roznica"] = ((calk_zmiana["last"]-calk_zmiana["first"])/calk_zmiana["first"])*100
     return calk_zmiana
 def licz_miesiace(gold):
-    """Zwraca wiersz na spółkę i miesiąc: zmienność, liczba zmian oraz pierwszy i ostatni miesiąc spółki."""
+    """Returns one row per company and month: volatility, number of changes, first and last month of the company."""
     zmiana_msc = gold.groupby(["spolka", "miesiac"])["zmiana_proc"].agg(["std", "count"]).reset_index()
     zakres = gold.groupby("spolka")["miesiac"].agg(["min", "max"]).rename(columns={"min": "pierwszy_miesiac", "max": "ostatni_miesiac"}).reset_index()
     return zmiana_msc.merge(zakres, on="spolka")
 def wybierz_pelne(zmiana_msc, min_dni):
-    """Zostawia pełne miesiące: bez pierwszego, ostatniego i krótszych niż min_dni."""
+    """Keeps only full months: without the first, the last and those shorter than min_dni."""
     return zmiana_msc[(zmiana_msc["miesiac"] != zmiana_msc["pierwszy_miesiac"]) & (zmiana_msc["miesiac"] != zmiana_msc["ostatni_miesiac"]) & (zmiana_msc["count"] >= min_dni)]
 def zbuduj_ranking(pelne, calk_zmiana):
-    """Łączy najbardziej zmienny pełny miesiąc każdej spółki z jej zmianą za cały okres."""
+    """Joins the most volatile full month of each company with its change over the whole period."""
     calk_zmiana = calk_zmiana.rename(columns={"first":"pierwsza_cena", "last":"ostatnia_cena", "calk_roznica":"zmiana_caly_okres"})
     sp_rank = pelne.sort_values(by="std", ascending=False).groupby("spolka").head(1).merge(calk_zmiana, on="spolka", how="right")
     return sp_rank.rename(columns={"std": "odchylenie_standardowe", "count": "dni"}).drop(columns=["pierwszy_miesiac", "ostatni_miesiac"])
