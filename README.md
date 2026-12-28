@@ -1,5 +1,7 @@
 <div align="center">
 
+**Polski** · [English](README.en.md)
+
 # GPW Pulse
 
 **Codzienny potok danych dla spółek z Giełdy Papierów Wartościowych w Warszawie:<br>
@@ -83,7 +85,7 @@ Przy tej skali wystarczyłby jeden skrypt zapisujący prosto do S3, więc Kafka 
 wyrost. Projekt miał przejść całą drogę typowego potoku: producent, broker, konsument, grupa
 i offsety, razem z awariami, które się z tym wiążą. Jest też praktyczny zysk. Pobranie i zapis nie
 zależą od siebie, więc gdy S3 odmówi zapisu, wiadomości czekają w kolejce i odczyta je następny bieg.
-Ceną jest dodatkowa usługa do utrzymania i to z nią wiążą się dwa z pięciu incydentów opisanych niżej.
+Ceną jest dodatkowa usługa do utrzymania i to z nią wiążą się dwa z sześciu incydentów opisanych niżej.
 
 ### Żadna sesja nie ginie po cichu
 
