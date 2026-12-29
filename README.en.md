@@ -39,7 +39,7 @@ after every run. When something does not match, or the run does not happen at al
 | Price history | since August 2023, over 840 sessions per company | number of rows in the gold files |
 | Completeness | no missing sessions | every working day without prices is a stock exchange holiday |
 | Agreement with the exchange | 250 prices checked, all exact to 0.01 PLN, including every session from 5 October to 23 December 2026 | comparison with the GPW price archive |
-| Tests | 77 pytest tests, run on Linux after every `push` | [list of tests](docs/opis-techniczny.md#testy) (in Polish) |
+| Tests | 77 pytest tests, run on Linux after every code change | [list of tests](docs/opis-techniczny.md#testy) (in Polish) |
 | Pipeline code | 12 Python scripts, about 780 lines including descriptions | the `kod/` folder |
 
 ## Architecture
@@ -235,7 +235,7 @@ website. If a test fails, the previous version stays online.
 ## Repository structure
 
 ```
-├── .github/workflows/       testy.yml: tests after every push, strona.yml: publishing the demo website
+├── .github/workflows/       testy.yml: tests after a code change, strona.yml: publishing the demo website
 ├── kod/                     code
 │   ├── data_ingestion.py    producer: Yahoo Finance → Kafka
 │   ├── session.py           session time limit, splitting days into sent and held back
@@ -309,7 +309,7 @@ Server configuration, behaviour during failures and manual work are covered in t
 - [x] compaction to Parquet with a row count guard
 - [x] check after every run and external monitoring
 - [x] tests and the results website (locally)
-- [x] tests run automatically after every change (GitHub Actions)
+- [x] tests run automatically after every code change (GitHub Actions)
 - [x] demo website online, with made-up data
 - [x] daily price comparison with the GPW archive in the cloud
 - [ ] real prices on the public website, once the data licence is settled

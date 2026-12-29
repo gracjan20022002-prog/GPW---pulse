@@ -250,8 +250,9 @@ wersjach pozostałych paczek.
 | [`test_silver.py`](../kod/test_silver.py) | 7 | dwie różne ceny, powtórki, pusta cena, brak spółki, jeden wiersz na dzień |
 | [`test_path.py`](../kod/test_path.py) | 7 | sprawdzanie dat: brak sesji, data z przyszłości, różna liczba dni, brak spółki |
 
-Te same testy uruchamia GitHub Actions po każdym `push`, na Linuksie z Pythonem 3.14 i paczkami
-z `requirements-lokalny.txt`. Przebieg opisuje plik `.github/workflows/testy.yml`. Nieudany test daje czerwony
+Te same testy uruchamia GitHub Actions, na Linuksie z Pythonem 3.14 i paczkami z `requirements-lokalny.txt`.
+Ruszają po zmianie w folderze `kod/`, w tym spisie paczek albo w pliku `.github/workflows/testy.yml`, który
+opisuje przebieg. Zmiana samej dokumentacji ich nie uruchamia. Nieudany test daje czerwony
 krzyżyk przy commicie i mail od GitHuba, ale nie blokuje wysłania kodu ani pobrania go na serwer. Działanie
 sprawdzono 15 grudnia 2026 na osobnej gałęzi z celowo zmienionym progiem godziny: 2 testy nie przeszły.
 

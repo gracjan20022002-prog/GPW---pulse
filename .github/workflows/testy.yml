@@ -1,11 +1,16 @@
 # ====================================================================================================
-# 🧪 Tests After Every Change
-# Runs all tests on a clean Linux machine every time code is pushed to GitHub.
+# 🧪 Tests After Every Code Change
+# Runs all tests on a clean Linux machine when the code, the list of packages or this file changes.
 # ====================================================================================================
 name: testy
 run-name: Testy kodu
 
-on: push
+on:
+  push:
+    paths:
+      - 'kod/**'
+      - 'requirements-lokalny.txt'
+      - '.github/workflows/testy.yml'
 
 permissions:
   contents: read

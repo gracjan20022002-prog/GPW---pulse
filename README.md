@@ -39,7 +39,7 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 | Historia notowań | od sierpnia 2023, ponad 840 sesji na spółkę | liczba wierszy w plikach gold |
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
 | Zgodność z giełdą | 250 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 23 grudnia 2026 | porównanie z archiwum notowań GPW |
-| Testy | 77 testów w pytest, uruchamiane na Linuksie po każdym `push` | [lista testów](docs/opis-techniczny.md#testy) |
+| Testy | 77 testów w pytest, uruchamiane na Linuksie po każdej zmianie w kodzie | [lista testów](docs/opis-techniczny.md#testy) |
 | Kod potoku | 12 skryptów w Pythonie, ok. 780 linii z opisami | folder `kod/` |
 
 ## Architektura
@@ -226,7 +226,7 @@ tworzy te dane i publikuje stronę. Gdy test nie przejdzie, w internecie zostaje
 ## Struktura repozytorium
 
 ```
-├── .github/workflows/       testy.yml: testy po każdym push, strona.yml: publikacja strony pokazowej
+├── .github/workflows/       testy.yml: testy po zmianie w kodzie, strona.yml: publikacja strony pokazowej
 ├── kod/
 │   ├── data_ingestion.py    producent: Yahoo Finance → Kafka
 │   ├── session.py           granica sesji, podział dni na wysyłane i wstrzymane
@@ -293,7 +293,7 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 - [x] kompakcja do Parquetu ze strażnikiem liczby wierszy
 - [x] kontrola po biegu i zewnętrzny monitoring
 - [x] testy i strona z wynikami (lokalnie)
-- [x] testy uruchamiane automatycznie po każdej zmianie (GitHub Actions)
+- [x] testy uruchamiane automatycznie po każdej zmianie w kodzie (GitHub Actions)
 - [x] strona pokazowa w internecie, na wymyślonych danych
 - [x] codzienne porównanie cen z archiwum GPW w chmurze
 - [ ] prawdziwe notowania na publicznej stronie, po wyjaśnieniu licencji na dane
