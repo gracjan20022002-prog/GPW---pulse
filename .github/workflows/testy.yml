@@ -3,6 +3,7 @@
 # Runs all tests on a clean Linux machine every time code is pushed to GitHub.
 # ====================================================================================================
 name: testy
+run-name: Testy kodu
 
 on: push
 

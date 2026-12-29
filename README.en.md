@@ -12,7 +12,7 @@ from raw prices, through a Kafka queue and a data lake on AWS, to a ranking, qua
 ![AWS](https://img.shields.io/badge/AWS-EC2_·_S3_·_Glue_·_Athena-FF9900)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458?logo=pandas&logoColor=white)
 ![Parquet](https://img.shields.io/badge/Apache_Parquet-format-50ABF1?logo=apacheparquet&logoColor=white)
-[![pytest](https://img.shields.io/github/actions/workflow/status/gracjan20022002-prog/GPW---pulse/testy.yml?branch=main&label=pytest&logo=pytest&logoColor=white)](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml)
+[![pytest](https://img.shields.io/github/actions/workflow/status/gracjan20022002-prog/GPW---pulse/testy.yml?branch=main&label=pytest&logo=pytest&logoColor=white)](docs/opis-techniczny.md#testy)
 
 **[Open the demo website](https://gracjan20022002-prog.github.io/GPW---pulse/)** (its prices and companies are made up, the interface is in Polish)
 
@@ -39,7 +39,7 @@ after every run. When something does not match, or the run does not happen at al
 | Price history | since August 2023, over 840 sessions per company | number of rows in the gold files |
 | Completeness | no missing sessions | every working day without prices is a stock exchange holiday |
 | Agreement with the exchange | 250 prices checked, all exact to 0.01 PLN, including every session from 5 October to 23 December 2026 | comparison with the GPW price archive |
-| Tests | 77 pytest tests, run on Linux after every `push` | [GitHub Actions results](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
+| Tests | 77 pytest tests, run on Linux after every `push` | [list of tests](docs/opis-techniczny.md#testy) (in Polish) |
 | Pipeline code | 12 Python scripts, about 780 lines including descriptions | the `kod/` folder |
 
 ## Architecture

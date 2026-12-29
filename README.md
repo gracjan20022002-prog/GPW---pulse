@@ -12,7 +12,7 @@ od surowych notowań, przez kolejkę Kafka i data lake w AWS, po ranking, kontro
 ![AWS](https://img.shields.io/badge/AWS-EC2_·_S3_·_Glue_·_Athena-FF9900)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458?logo=pandas&logoColor=white)
 ![Parquet](https://img.shields.io/badge/Apache_Parquet-format-50ABF1?logo=apacheparquet&logoColor=white)
-[![pytest](https://img.shields.io/github/actions/workflow/status/gracjan20022002-prog/GPW---pulse/testy.yml?branch=main&label=pytest&logo=pytest&logoColor=white)](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml)
+[![pytest](https://img.shields.io/github/actions/workflow/status/gracjan20022002-prog/GPW---pulse/testy.yml?branch=main&label=pytest&logo=pytest&logoColor=white)](docs/opis-techniczny.md#testy)
 
 **[Zobacz stronę pokazową](https://gracjan20022002-prog.github.io/GPW---pulse/)** (ceny i spółki są na niej wymyślone)
 
@@ -39,7 +39,7 @@ Gdy coś się nie zgadza albo bieg w ogóle się nie odbędzie, przychodzi mail.
 | Historia notowań | od sierpnia 2023, ponad 840 sesji na spółkę | liczba wierszy w plikach gold |
 | Kompletność | żadnej brakującej sesji | każdy dzień roboczy bez notowań to święto giełdowe |
 | Zgodność z giełdą | 250 sprawdzonych cen, wszystkie co do grosza, w tym każda sesja od 5 października do 23 grudnia 2026 | porównanie z archiwum notowań GPW |
-| Testy | 77 testów w pytest, uruchamiane na Linuksie po każdym `push` | [wyniki w GitHub Actions](https://github.com/gracjan20022002-prog/GPW---pulse/actions/workflows/testy.yml) |
+| Testy | 77 testów w pytest, uruchamiane na Linuksie po każdym `push` | [lista testów](docs/opis-techniczny.md#testy) |
 | Kod potoku | 12 skryptów w Pythonie, ok. 780 linii z opisami | folder `kod/` |
 
 ## Architektura

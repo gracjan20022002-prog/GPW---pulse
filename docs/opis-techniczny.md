@@ -242,13 +242,13 @@ wersjach pozostałych paczek.
 
 | Plik | Ile | Co sprawdza |
 |---|---|---|
-| `test_session.py` | 18 | granica 17:55 latem, zimą i w UTC oraz podział dni na wysyłane i wstrzymane |
-| `test_data_stream.py` | 15 | sprawdzanie plików gold, dane dla strony, zapis i odczyt `dane.js` |
-| `test_control.py` | 13 | ocena logu, na prawdziwym bloku z 18 września i jego zepsutych wersjach |
-| `test_page_random_data.py` | 9 | wymyślone dane: dni sesji, stałe ceny z tego samego ziarna, wydarzenia, brak prawdziwych spółek |
-| `test_gold.py` | 8 | zmiany procentowe, wybór pełnego miesiąca, ranking i kolejność kolumn |
-| `test_silver.py` | 7 | dwie różne ceny, powtórki, pusta cena, brak spółki, jeden wiersz na dzień |
-| `test_path.py` | 7 | sprawdzanie dat: brak sesji, data z przyszłości, różna liczba dni, brak spółki |
+| [`test_session.py`](../kod/test_session.py) | 18 | granica 17:55 latem, zimą i w UTC oraz podział dni na wysyłane i wstrzymane |
+| [`test_data_stream.py`](../kod/test_data_stream.py) | 15 | sprawdzanie plików gold, dane dla strony, zapis i odczyt `dane.js` |
+| [`test_control.py`](../kod/test_control.py) | 13 | ocena logu, na prawdziwym bloku z 18 września i jego zepsutych wersjach |
+| [`test_page_random_data.py`](../kod/test_page_random_data.py) | 9 | wymyślone dane: dni sesji, stałe ceny z tego samego ziarna, wydarzenia, brak prawdziwych spółek |
+| [`test_gold.py`](../kod/test_gold.py) | 8 | zmiany procentowe, wybór pełnego miesiąca, ranking i kolejność kolumn |
+| [`test_silver.py`](../kod/test_silver.py) | 7 | dwie różne ceny, powtórki, pusta cena, brak spółki, jeden wiersz na dzień |
+| [`test_path.py`](../kod/test_path.py) | 7 | sprawdzanie dat: brak sesji, data z przyszłości, różna liczba dni, brak spółki |
 
 Te same testy uruchamia GitHub Actions po każdym `push`, na Linuksie z Pythonem 3.14 i paczkami
 z `requirements-lokalny.txt`. Przebieg opisuje plik `.github/workflows/testy.yml`. Nieudany test daje czerwony
