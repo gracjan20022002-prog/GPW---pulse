@@ -299,7 +299,6 @@ Konfigurację serwera, zachowanie przy awariach i prace ręczne opisuje
 - [ ] prawdziwe notowania na publicznej stronie, po wyjaśnieniu licencji na dane
 - [ ] kalendarz sesji GPW w kontroli
 - [ ] nadrabianie zaległych dni cenami z archiwum GPW
-- [ ] orkiestracja zamiast crona
 
 ## Dane
 

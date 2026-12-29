@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-⚙️ Shared Settings: companies and AWS locations
+⚙️ GPW Pulse · Shared Settings: companies and AWS locations
 One place for the values used by every script in the pipeline.
 ====================================================================================================
 The file contains:

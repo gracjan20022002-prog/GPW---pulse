@@ -1,7 +1,7 @@
 # GPW Pulse: opis techniczny
 
 Uzupełnienie [README](../README.md) dla kogoś, kto chce uruchomić potok, zrozumieć log albo dojść do
-przyczyny awarii. Stan na 17 grudnia 2026: 838 sesji na spółkę, 2514 wierszy w warstwie gold.
+przyczyny awarii. Stan na 29 grudnia 2026: 844 sesje na spółkę, 2532 wiersze w warstwie gold.
 
 - [Rozkład dnia](#rozkład-dnia)
 - [Gdzie leżą dane](#gdzie-leżą-dane)

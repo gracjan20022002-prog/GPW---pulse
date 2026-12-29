@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🎲 Demo Website: made-up prices and events
+🎲 GPW Pulse · Demo Website: made-up prices and events
 Creates data for three made-up companies, so that the website can be shown in public.
 ====================================================================================================
 The script does the following, in this order:

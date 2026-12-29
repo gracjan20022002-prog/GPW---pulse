@@ -1,5 +1,5 @@
 -- ====================================================================================================
--- 🛡️ Data Checks in Athena
+-- 🛡️ GPW Pulse · Data Checks in Athena
 -- Four queries for checking the tables by hand. Run each one separately. They only read data.
 -- ====================================================================================================
 -- 1. Days per company: every company has the same number of days and no duplicates.

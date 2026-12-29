@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-📥 Producer: prices from Yahoo Finance to Kafka
+📥 GPW Pulse · Producer: prices from Yahoo Finance to Kafka
 The first step of the pipeline. Sends today's closing price to Kafka, one message per company.
 ====================================================================================================
 For each company the script does the following, in this order:

@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: session rules
+🧪 GPW Pulse · Tests: session rules
 They check both functions from session.py with selected times and dates.
 ====================================================================================================
 The tests cover:

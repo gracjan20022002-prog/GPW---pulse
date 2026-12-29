@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🌐 Website Data: Gold files as dane.js
+🌐 GPW Pulse · Website Data: Gold files as dane.js
 Downloads both Gold files from S3, checks them and saves them in the format used by the website.
 ====================================================================================================
 Before saving, the script checks:

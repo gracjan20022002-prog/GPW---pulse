@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: website data
+🧪 GPW Pulse · Tests: website data
 Small tables with three companies and two sessions, broken one thing at a time.
 ====================================================================================================
 The tests cover:

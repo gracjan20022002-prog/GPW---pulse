@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🕔 Session Rules: which prices are ready to send
+🕔 GPW Pulse · Session Rules: which prices are ready to send
 Two functions used by the producer. They do not download or save anything.
 ====================================================================================================
 Rules:

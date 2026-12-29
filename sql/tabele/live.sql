@@ -1,5 +1,5 @@
 -- ====================================================================================================
--- 📤 Table live: new prices
+-- 📤 GPW Pulse · Table live: new prices
 -- The current month, JSON files from Kafka. Saved by kafka_consumer.py, deleted by compaction.py.
 -- ====================================================================================================
 -- Partitions: spolka. After creating the table, add them with MSCK REPAIR TABLE live.

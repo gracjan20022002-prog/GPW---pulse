@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: calculations of the Gold layer
+🧪 GPW Pulse · Tests: calculations of the Gold layer
 Seven days and two companies, with prices that make the result easy to calculate by hand.
 ====================================================================================================
 The tests cover:

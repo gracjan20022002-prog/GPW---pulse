@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🛡️ Control Script: log, data and notification
+🛡️ GPW Pulse · Control Script: log, data and notification
 The last step of the pipeline. Checks if the run was successful and reports to healthchecks.io.
 ====================================================================================================
 1. Run log:

@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🔎 Date Check: the end of the pipeline in Athena
+🔎 GPW Pulse · Date Check: the end of the pipeline in Athena
 Checks if the table gold_dane_dzienne has all the dates it should have. Used by control.py.
 ====================================================================================================
 The script looks for four problems:

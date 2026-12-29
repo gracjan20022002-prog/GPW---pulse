@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🥈 Silver Layer: one clean table of prices
+🥈 GPW Pulse · Silver Layer: one clean table of prices
 Joins the history (bronze) with new prices (live) and keeps one row per company and day.
 ====================================================================================================
 The script does the following, in this order:

@@ -315,7 +315,6 @@ Server configuration, behaviour during failures and manual work are covered in t
 - [ ] real prices on the public website, once the data licence is settled
 - [ ] GPW session calendar in the control script
 - [ ] sending missing days with prices from the GPW archive
-- [ ] an orchestrator instead of cron
 
 ## Data
 

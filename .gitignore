@@ -1,3 +1,4 @@
+# GPW Pulse: pliki, które zostają poza repozytorium
 .venv/
 __pycache__/
 *.pyc

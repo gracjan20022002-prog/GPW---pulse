@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🥇 Gold Layer: price changes and company ranking
+🥇 GPW Pulse · Gold Layer: price changes and company ranking
 Turns clean prices into two tables that are ready for reports and for the website.
 ====================================================================================================
 The script calculates:

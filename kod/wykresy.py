@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-📈 Chart: prices of the three companies over time
+📈 GPW Pulse · Chart: prices of the three companies over time
 Draws all sessions from the table gold_dane_dzienne in Athena.
 ====================================================================================================
 Output:

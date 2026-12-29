@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🥉 Compaction: finished months to the Bronze layer
+🥉 GPW Pulse · Compaction: finished months to the Bronze layer
 Moves prices from many small JSON files (live) to one Parquet file per company (bronze).
 ====================================================================================================
 The order is important:

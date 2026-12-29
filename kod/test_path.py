@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: checking dates in path.py
+🧪 GPW Pulse · Tests: checking dates in path.py
 Small tables prepared for each case, without connecting to Athena.
 ====================================================================================================
 The tests cover:

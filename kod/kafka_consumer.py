@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-📤 Consumer: messages from Kafka to S3
+📤 GPW Pulse · Consumer: messages from Kafka to S3
 The second step of the pipeline. Moves new prices to the live/ layer as JSON files.
 ====================================================================================================
 The script does the following, in this order:

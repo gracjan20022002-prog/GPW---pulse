@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: demo website data
+🧪 GPW Pulse · Tests: demo website data
 They check that made-up data can be repeated and has the same shape as the real data.
 ====================================================================================================
 The tests cover:

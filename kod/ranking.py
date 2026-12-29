@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-📊 Chart: price change over the whole period
+📊 GPW Pulse · Chart: price change over the whole period
 Compares the companies with bars, from the biggest growth. Data: gold_ranking_spolek in Athena.
 ====================================================================================================
 Output:

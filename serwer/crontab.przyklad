@@ -1,5 +1,5 @@
 # ====================================================================================================
-# ⏰ Server Schedule (cron)
+# ⏰ GPW Pulse · Server Schedule (cron)
 # Example of the entries that run the pipeline on EC2 every day.
 # ====================================================================================================
 # Entries:

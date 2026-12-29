@@ -1,5 +1,5 @@
 -- ====================================================================================================
--- 🥇 Table gold_dane_dzienne: prices and daily changes
+-- 🥇 GPW Pulse · Table gold_dane_dzienne: prices and daily changes
 -- One row per company and session. Reads the CSV file that gold.py sends to S3.
 -- ====================================================================================================
 -- Columns are matched by position, not by name. If the columns in gold.py change, change this table too.

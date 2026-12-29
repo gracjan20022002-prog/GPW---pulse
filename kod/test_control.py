@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: reading the log in control.py
+🧪 GPW Pulse · Tests: reading the log in control.py
 The pattern is a real run log from 2026-09-18. Each test changes one thing in it.
 ====================================================================================================
 The tests cover:

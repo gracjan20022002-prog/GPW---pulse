@@ -1,6 +1,6 @@
 """
 ====================================================================================================
-🧪 Tests: checking prices in the Silver layer
+🧪 GPW Pulse · Tests: checking prices in the Silver layer
 A small table with three companies and two sessions, broken one thing at a time.
 ====================================================================================================
 The tests cover:
